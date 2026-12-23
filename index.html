@@ -226,8 +226,9 @@ input[type=text],input[type=tel],input[type=number],input[type=search]{backgroun
 .big{font-family:'Young Serif',serif;font-size:2rem;line-height:1.1}
 .glines i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.45rem}
 .guests{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
-.guest{display:grid;grid-template-columns:minmax(9rem,1.6fr) 9.5rem 4rem repeat(4,minmax(0,1fr)) auto;gap:.4rem;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:.45rem .55rem}
+.guest{display:grid;grid-template-columns:minmax(8rem,1.3fr) 8.6rem 3.6rem minmax(0,.9fr) minmax(0,.85fr) minmax(0,1.2fr) minmax(0,1fr) auto;gap:.4rem;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:.45rem .55rem}
 .guest input,.guest select{width:100%;font-size:.9375rem;padding:.35rem .45rem}
+.guest select{font-size:.875rem;padding:.35rem .3rem}
 .guest .gn{font-weight:600;border-color:transparent}
 .guest .gn:hover,.guest .gn:focus{border-color:var(--line)}
 .guest.off{opacity:.55}
@@ -1346,7 +1347,7 @@ $('tl').addEventListener('change', e => {
 const G_SIDE = {bj:'BJ’s side', sarah:'Sarah’s side', both:'Both of us'};
 const G_GROUP = ['Family','Friends','Work','Church','School','Neighbors','Other'];
 const G_PRI = {must:'Must invite', like:'Would like to', room:'If there’s room'};
-const G_ST = {'':'Not invited yet', inv:'Invited', yes:'Coming', no:'Can’t come'};
+const G_ST = {'':'Not invited', inv:'Invited', yes:'Coming', no:'Can’t come'};
 const opts = (map, cur) => Object.entries(map).map(([v,t]) => `<option value="${v}"${v===cur?' selected':''}>${t}</option>`).join('');
 const phoneFmt = v => { let d = String(v).replace(/\D/g,''); if(d.length>10 && d[0]==='1') d = d.slice(1); d = d.slice(0,10);
   return d.length<4 ? d : d.length<7 ? `(${d.slice(0,3)}) ${d.slice(3)}` : `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`; };
@@ -1457,7 +1458,7 @@ $('gPri').addEventListener('click', e => { const b=e.target.closest('.chip'); if
 $('gSort').addEventListener('change', e => { S.gsort=e.target.value; save(); renderGuests(); });
 $('gFind').addEventListener('input', e => { gSearch = e.target.value; renderGuests(); });
 $('gUse').addEventListener('click', () => {
-  const n = Math.max(20, +$('gUse').dataset.n);
+  const n = Math.max(1, +$('gUse').dataset.n);
   S.guests = n; save(); renderBudget();
   $('gSaid').textContent = `The budget calculator now uses ${n} guests.`;
 });
