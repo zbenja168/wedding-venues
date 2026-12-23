@@ -49,6 +49,9 @@ p{margin:0}
 .bar nav{display:flex;gap:.25rem;overflow-x:auto;flex:1;scrollbar-width:none}
 .bar nav a{padding:.4rem .7rem;border-radius:99px;text-decoration:none;color:var(--soft);white-space:nowrap;font-weight:500;font-size:.9375rem}
 .bar nav a:hover{background:var(--stone-tint);color:var(--ink)}
+.live{font-size:.875rem;color:var(--soft);white-space:nowrap}
+.live.on{color:var(--oak);font-weight:600}
+.live.on::before{content:"";display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--oak);margin-right:.4rem}
 .bar .when{font-weight:600;font-size:.9375rem;white-space:nowrap}
 
 /* header */
@@ -122,6 +125,12 @@ select{background:var(--sheet);border:1.5px solid var(--line);border-radius:8px;
 .pc li::before{position:absolute;left:0;top:.3rem;font-weight:600}
 .pros li::before{content:"+";color:var(--oak)}
 .cons li::before{content:"–";color:var(--alert)}
+.asks{margin-top:1.25rem}
+.asks h4,.mapwrap h4{margin:0 0 .4rem;font:600 1rem var(--body)}
+.asks ul{margin:0;padding-left:1.2rem;font-size:.9375rem;display:grid;gap:.2rem;max-width:46rem}
+.mapwrap{margin-top:1.25rem}
+.map{width:100%;height:22rem;border:0;border-radius:8px;background:var(--stone-tint);display:block}
+.maplinks{font-size:.875rem;color:var(--soft);margin-top:.4rem;display:flex;flex-wrap:wrap;gap:.2rem 1rem}
 .terms{margin-top:1rem;font-size:.9375rem;display:grid;gap:.35rem}
 .photos{display:flex;gap:.6rem;overflow-x:auto;margin-top:1.25rem;padding-bottom:.4rem;scroll-snap-type:x proximity}
 .photos button{flex:none;border:0;padding:0;background:none;cursor:zoom-in;border-radius:8px;overflow:hidden;scroll-snap-align:start}
@@ -224,6 +233,7 @@ dialog figcaption a{color:#CFE3D9}
 
 @media (max-width:760px){
   .bar .when{display:none}
+  .bar .wrap{flex-wrap:wrap;gap:0 1rem}.live{padding-bottom:.3rem}
   .top{padding-top:2.25rem}
   .day{padding:.7rem .7rem .8rem}
   .day .fx{font-size:.8125rem}
@@ -254,6 +264,7 @@ dialog figcaption a{color:#CFE3D9}
       <a href="#catering">Catering</a>
       <a href="#calls">Calls to make</a>
     </nav>
+    <span class="live" id="live" role="status"></span>
     <span class="when" id="barWhen"></span>
   </div>
 </div>
@@ -321,7 +332,7 @@ dialog figcaption a{color:#CFE3D9}
     <h2>Timeline</h2>
     <p class="lede">The venue is the gate: caterer, save-the-dates and invitations all wait on a confirmed date and place. Tick things off as they happen. These are target dates, and none are confirmed.</p>
     <div class="tl" id="tl"></div>
-    <p class="note" style="max-width:46rem">Mirabelle asks for a 25% deposit and the Woman’s Club 50%, and final venue payment is commonly due 30 days before. A California marriage license is valid for 90 days, so it is picked up in May.</p>
+    <p class="note" style="max-width:46rem">Deposits found range from $750 at The Westchester to 25% at Mirabelle, and final venue payment is commonly due 30 days before. A California marriage license is valid for 90 days, so it is picked up in May.</p>
   </div>
 </section>
 
@@ -355,17 +366,17 @@ dialog figcaption a{color:#CFE3D9}
     <div class="pbar"><i id="cBar"></i></div>
     <ul class="calls" id="callList"></ul>
     <div class="save">
-      <button class="btn" id="share">Copy a link to send</button>
-      <button class="btn quiet" id="reset">Clear everything saved here</button>
+      <button class="btn" id="share">Copy the invite link</button>
+      <button class="btn quiet" id="reset">Clear all rankings, ticks and notes</button>
       <span class="said" id="said" role="status"></span>
     </div>
-    <p class="note" style="max-width:46rem">Rankings, ticks and notes are saved in this browser only. To share them, copy the link and send it. Opening a link adds the sender’s ranking to yours without changing your own.</p>
+    <p class="note" style="max-width:46rem">Rankings, ticks, notes and the chosen day are shared between the two of you and update as either of you changes them. Send the invite link once to connect a new phone or computer. Anyone with that link can edit, so keep it between you.</p>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    <p>Researched December 22, 2026 from public listings. Nothing here is a confirmed quote.</p>
+    <p>Researched December 22, 2026 from venue websites and public listings. Nothing here is a confirmed quote, and sources often disagree; where they do, both figures are shown.</p>
     <p>Photos belong to the venues and photographers credited under each one, and link back to where they were found.</p>
   </div>
 </footer>
@@ -387,9 +398,9 @@ const L = (t,u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const EV = 'https://www.eventective.com/', MQ = 'https://www.mapquest.com/us/california/';
 
 const DAYS = [
-  {id:'fri', dow:'Friday',   date:new Date(2027,5,4), shift:-1, fx:'KLEA is $3,250'},
-  {id:'sat', dow:'Saturday', date:new Date(2027,5,5), shift:0,  fx:'KLEA is $4,850. Bear Valley Church usually says no to Saturday evenings'},
-  {id:'sun', dow:'Sunday',   date:new Date(2027,5,6), shift:1,  fx:'KLEA is $3,250'}
+  {id:'fri', dow:'Friday',   date:new Date(2027,5,4), shift:-1, fx:'The Westchester is $5,695. KLEA may be $3,250'},
+  {id:'sat', dow:'Saturday', date:new Date(2027,5,5), shift:0,  fx:'The Westchester is $5,695, KLEA $4,850. Bear Valley Church usually says no to Saturday evenings'},
+  {id:'sun', dow:'Sunday',   date:new Date(2027,5,6), shift:1,  fx:'The Westchester drops to $3,695. KLEA may be $3,250. Arosa Pines quotes Sundays on request'}
 ];
 
 const PEOPLE = {bj:'BJ', sarah:'Sarah'};
@@ -547,6 +558,329 @@ const VENUES = [
   terms:[], photos:[]}
 ];
 
+/* ---------- fuller research, December 22, 2026 (overrides the entries above) ---------- */
+const WW = 'https://www.weddingwire.com/biz/', ZO = 'https://www.zola.com/wedding-vendors/wedding-venues/';
+const KC = 'https://www.kerncounty.com/government/parks/';
+const MORE = {
+ mirabelle: {
+  addr:'24492 Bear Valley Rd, Tehachapi, CA 93561', ll:'35.13793,-118.57465',
+  cap:'250–310', ac:'Yes, “temperature-controlled”', food:'Outside vendors allowed',
+  sum:'A 5,000 sq ft converted barn hall in Tehachapi with air conditioning, a ceremony lawn with a valley view and a house with bridal and groom’s rooms. It was Rose Garden Estate until a sale closed in January 2025.',
+  pros:[
+   'In Tehachapi, so no travel for local guests.',
+   `The hall is air-conditioned and heated (${L('sale listing','https://jamesoutland.net/ca/tehachapi/24492-bear-valley')}); WeddingWire calls it temperature-controlled.`,
+   `Room to spare for 200: the venue’s ${L('FAQ','https://mirabelleestate.com/faq')} says 250 “comfortably”, WeddingWire and Eventective say 300, Zola says 310 seated.`,
+   `A custom, build-your-own package lets you choose your own vendors and only the services you need (${L('packages','https://mirabelleestate.com/packages')}).`,
+   `Rental includes tables, chairs, linens, setup and cleanup (${L('WeddingWire',WW+'mirabelle-estate/59bc1abc1abba27b.html')}); Zola’s listing adds china, flatware, glassware and event security.`,
+   'Bring your own alcohol, served by the venue’s licensed and insured bartender.',
+   'Ample on-site parking, help arranging shuttles, an indoor rain backup, and a fully equipped kitchen (Eventective).',
+   'The house on site has a bridal suite and groom’s quarters and can be slept in after the event.',
+   `Strong recent reviews: ${L('Zola',ZO+'mirabelle-estate')} 5.0 from 11, including four from 2026 praising communication and “reasonable pricing”; WeddingWire 4.7 from 87; Google 4.8 from 58. A 2026 The Knot Best of Weddings winner.`,
+   'Eventective reviewers mention a cheaper “any day but Saturday” package, worth asking about for Friday or Sunday.',
+   'Payment plans are offered.'],
+  cons:[
+   'The price is unclear. WeddingWire lists a reception from $4,950 April to October; The Knot lists $4,500 plus $3,000 for a ceremony; Zola says a full wedding starts at $10,000 with the ceremony space alone at $2,000.',
+   'WeddingWire puts typical spend there at about $15,000 in peak season, the top of the whole budget.',
+   'The build-your-own package price is not published; the brochure is only sent on request.',
+   'The venue’s own “options under $10,000” are its elopement and micro-wedding packages, for 50 guests or fewer.',
+   'No food-truck policy is published.',
+   'The booking covers six hours from ceremony start to reception end (Zola). No curfew is published.',
+   'Dates often book 12 to 14 months ahead, so early June 2027 may already be taken.',
+   'An emailed inquiry on October 21, 2026 got no reply.',
+   'Open flames only in enclosed lanterns, and nothing fixed to walls without approval.',
+   'Many of the 87 WeddingWire reviews predate the sale, and older ones mention surprise fees and poor communication.',
+   'No cancellation policy is published.'],
+  terms:[
+   '<b>Booking terms:</b> 25% deposit with a signed contract; payment plans, checks and bank transfers accepted. No cancellation policy is published.',
+   `<b>Contact:</b> <a href="tel:+16613000796">(661) 300-0796</a> or the form at ${L('mirabelleestate.com/contact','https://mirabelleestate.com/contact')}. Other listings show 661-477-6140 (likely the previous owner) and 661-727-0405.`],
+  ask:['What does the build-your-own package cost for 200 on a Friday, Saturday or Sunday?','Which early June 2027 dates are open?','Can a food truck serve dinner, and where would it park?','What time does music have to end?']},
+
+ womans: {
+  addr:'2030 18th St, Bakersfield, CA 93301', ll:'35.3753916,-119.0250045',
+  price:()=>'$5,000 in early June', cost:()=>[5000,5000], cap:'280 (344 with the Tea Room)', capN:280, ac:'Yes, per WeddingWire', food:'Yes, bring your own food, drink and vendors',
+  bnote:'The Woman’s Club figure is from its 2023–24 rate sheet; liability insurance is extra.',
+  sum:'A 1921 brick clubhouse in downtown Bakersfield with a ballroom, stage and wood dance floor, on the city’s historic register. About 45 minutes from Tehachapi. It has no in-house catering: you bring everything.',
+  pros:[
+   `“Full air conditioning” is stated on its ${L('WeddingWire listing',WW+'womans-club-of-bakersfield-bakersfield/735f4c401773b6ce.html')}.`,
+   `The club’s own ${L('rate sheet','https://www.womansclubbakersfield.org/wp-content/uploads/2023/10/The-2023-2024-WCB-Pricing-page-1__.pdf')} includes tables and seating for up to 280, so 200 fits with room to spare.`,
+   'The same sheet says “bring in your own food, beverage & vendors”, the most food-truck-friendly wording found at any venue.',
+   'Security is included in the rental fee.',
+   'Six hours of event time plus three hours of decorating time; the club sets up and clears its own tables and chairs.',
+   'Stage, bar, dance floor, and a catering kitchen with ice machine and cold storage are included.',
+   'Bring your own alcohol, with no corkage or bar minimum mentioned.',
+   'Google rating 4.5 from 73 reviews. A 2020 couple praised the coordinator and the value, and said a COVID cancellation was handled flexibly.',
+   'A $1,000 deposit holds the date.',
+   'A date in July would be $4,000 instead of $5,000.'],
+  cons:[
+   'Early June is high season at $5,000. The $1,500–3,000 figure on Joy’s blog is not supported by the club’s own sheet.',
+   'The rate sheet is labelled 2023–2024; 2027 pricing is unconfirmed.',
+   'Guests from Tehachapi drive about 45 minutes each way.',
+   `Liability insurance is required at your cost (${L('rental info','https://womansclubbakersfield.org/rental-info')}).`,
+   'Bringing everything means sourcing alcohol, bartenders and probably linens separately.',
+   'Air conditioning is confirmed only by an undated WeddingWire listing, not the club’s own site.',
+   'It is a downtown corner lot, so where a food truck could park is unknown.',
+   'Historic-building rules: a 2009 reviewer mentioned a “laundry list of rules” and plain chairs they replaced; a 2026 vendor mentioned buying chair guards to protect the floor.',
+   'Only two wedding-site reviews (2009 and 2020).',
+   'Not found: latest end time, cancellation terms, guest parking capacity.'],
+  terms:[
+   '<b>Booking terms:</b> $1,000 deposit per the club’s rate sheet (another source says 50% with the balance due 30 days before). Tours by appointment only.',
+   '<b>Contact:</b> rental office <a href="tel:+16613257889">661-325-7889</a>, call or text.'],
+  ask:['What is the 2027 rate for early June, and is Friday or Sunday cheaper?','Can a food truck park and serve, and where?','What time must the event end?','How much guest parking is there?']},
+
+ bvc: {
+  addr:'26180 Plateau Way, Tehachapi, CA 93561', ll:'',
+  away:'inside Bear Valley Springs, about 15 min from town',
+  sum:'A church with a sanctuary, a Fellowship Hall and a kitchen, at the corner of Bear Valley Road and Plateau Way inside the gated Bear Valley Springs community. Most details come from the church’s event and wedding info sheet (revised 9/22), sent by the church office on October 27, 2026.',
+  pros:[
+   'No venue fee. Honorariums for volunteers plus custodial service at about $100 per hour usually total $1,000–2,000 for a wedding and reception, the lowest cost of any venue that could hold 200.',
+   `Has a Fellowship Hall with a kitchen beside it as well as the sanctuary (${L('church site','https://bearvalleychurch.org/sunday')}).`,
+   'About 15 minutes from Tehachapi.',
+   'A PA system is available for music.',
+   'You arrange your own catering and decorations, so nothing forces a particular caterer.',
+   `The gate normally needs a permit, but the Bear Valley CSD lists attending the church as an exception and says it does not restrict access to places of worship (${L('CSD notice','https://nixle.us/GFH4X')}).`,
+   `The church says visitors can be added to its visitor list at the gate (${L('services page','https://bearvalleychurch.org/services')}).`],
+  cons:[
+   'Only for members and regular attenders, decided case by case by the Board of Elders.',
+   'No alcohol on the property.',
+   'No professional DJ or light setups and no club-style dancing; music at moderate volume.',
+   'Events quiet down at 9pm, with no outdoor activity after 10pm.',
+   'Saturday evening events are usually not allowed because of Sunday services.',
+   'The officiant must be church staff or approved by the Elder Board, and pre-marital counseling is usually required.',
+   'No coordinator: you handle decorations, catering, schedules and cleanup.',
+   'Neither room’s capacity is published. The church runs two Sunday services with overflow seating in another room, which hints the sanctuary is modest; 200 is unverified.',
+   'Whether a wedding reception counts as worship access at the gate, or needs guest passes for 200 people, is not stated anywhere.',
+   'Air conditioning and parking are not documented, and no exterior or Fellowship Hall photos were found.'],
+  terms:[
+   '<b>First steps:</b> a facility use request and a pastor meeting with the couple.',
+   '<b>Contact:</b> the church office, <a href="tel:+16618210183">661-821-0183</a>. Bear Valley CSD office for gate questions: <a href="tel:+16618214428">(661) 821-4428</a>.'],
+  ask:['How many do the sanctuary and the Fellowship Hall seat?','How would 200 guests get through the gate?','Is there air conditioning in the Fellowship Hall?','Could a food truck park and serve on church property?']},
+
+ westchester: {
+  addr:'2801 F St, Bakersfield, CA 93301', ll:'35.3850247,-119.0237785',
+  price:d=>d==='sun'?'$3,695 on a Sunday':'$5,695 on a Friday or Saturday', cost:d=>d==='sun'?[3695,3695]:[5695,5695],
+  cap:'250–375', capN:250, ac:'Indoor; A/C not confirmed', food:'Yes',
+  warn:d=>d==='sun'?'':'Friday and Saturday cost $2,000 more here than Sunday to Thursday.',
+  bnote:'The Westchester also requires liability insurance, about $250.',
+  sum:'A two-floor event center in downtown Bakersfield with a Grand Ballroom and a Basement Lounge, about 45 minutes from Tehachapi. Prices below are from the venue’s own price list.',
+  pros:[
+   `Sunday June 6 is $3,695 for the Grand Ballroom on the venue’s own ${L('price list','https://thewestchesterevents.com/price-list')}.`,
+   `Fits 200 under every capacity figure: 250 seated on WeddingWire, up to 375 for dining and dancing in the venue’s ${L('FAQ','https://thewestchesterevents.com/faqs-')}.`,
+   'Tables, chairs, a host and cleaning come with every rental, and a coordinator’s planning time is included after signing.',
+   `Outside catering is allowed (${L('Eventective',EV+'bakersfield-ca/the-westchester-event-center-676215.html')}).`,
+   'You buy the alcohol yourself and the venue’s bar and bartenders serve it, which keeps bar cost in your hands.',
+   'A small $750 deposit, credited toward the rental.',
+   'A large on-site parking lot, listed as free.',
+   'Access from 8am on the day.',
+   'Google rating 4.7 from 86 reviews, the largest review record of the Bakersfield venues; recent ones praise the staff.'],
+  cons:[
+   'Friday or Saturday is $5,695, which is $2,000 more than Sunday.',
+   'Air conditioning is not confirmed by any source, including the venue’s own site.',
+   'About 45 minutes from Tehachapi.',
+   'Other sites disagree on price: Eventective says $3,995–8,000 and WeddingWire from $5,750.',
+   'Liability insurance is required, about $250, and is not included.',
+   'The full balance is due 30 days before, with no financing.',
+   'Setting up the evening before costs $150 per hour with a two-hour minimum.',
+   'The kitchen has cold storage and prep space but no cooking equipment.',
+   'The price of the bar package is not published, and linens are not mentioned.',
+   'Only one wedding-specific review exists, from 2016. Many recent Google reviews are about ticketed shows.',
+   'Not found: food-truck policy, cancellation terms, event end time, security requirement.'],
+  terms:[
+   '<b>Booking terms:</b> $750 deposit at signing, credited to the rental; full payment 30 days before. Cancellation terms not found.',
+   `<b>Contact:</b> <a href="tel:+16616152801">(661) 615-2801</a>, ${L('thewestchesterevents.com','https://thewestchesterevents.com/')}.`],
+  photos0:'Inside, set for a reception.',
+  ask:['Is the ballroom air-conditioned?','Can a food truck park in the lot and serve?','What does the bar package cost, and what time must the event end?']},
+
+ klea: {
+  addr:'3417 Pegasus Dr, Bakersfield, CA 93308', ll:'',
+  price:d=>d==='sat'?'$4,850 on a Saturday':'From $3,250 on a Friday or Sunday (one source)', cost:d=>d==='sat'?[4850,4850]:[3250,4850],
+  cap:'180', capN:180, ac:'Indoor; A/C not confirmed', food:'Yes, insured caterers',
+  bnote:'KLEA adds security guards at about $29–30 per hour each.',
+  sum:'The Kern Law Enforcement Association’s banquet hall in north Bakersfield, with an indoor hall, a landscaped lawn with an arbor, and a large patio. About 45 minutes from Tehachapi.',
+  pros:[
+   `A bartender and a stocked full bar with three beers on tap are included in the rental (${L('klea.org','https://klea.org/banquet-hall/')}).`,
+   `Outside caterers are allowed if they carry their own liability insurance (${L('Eventective',EV+'bakersfield-ca/klea-banquet-hall-109500.html')}).`,
+   'A lawn with an arbor for the ceremony, a 4,644 sq ft patio and a covered barbecue area, which gives a food truck a plausible place to serve.',
+   'Includes 180 white resin chairs, round and rectangular tables, a warming kitchen, three sets of restrooms and a furnished bridal suite.',
+   'The $1,000 deposit is listed as refundable.',
+   'Eventective lists Friday and Sunday from $3,250.',
+   'Discounts for KLEA members, military and law enforcement, on approval.',
+   'Janitorial service is included (WeddingWire), and the hall was renovated in 2018.'],
+  cons:[
+   'Published indoor dining capacity is 180, with exactly 180 chairs supplied, so 200 seated means cutting about 20 guests or seating some outside.',
+   'Air conditioning is not confirmed by any source.',
+   'The venue’s own page shows only $4,850; the cheaper Friday and Sunday rate appears on Eventective alone.',
+   'Security guards are an added hourly cost, and the sources disagree: three guards at $29 per hour (venue) or two at $30 (Eventective). Roughly $350–550 for a six-hour event.',
+   'About 45 minutes from Tehachapi.',
+   'The kitchen is warming-only.',
+   'Whether drinks from the included bar are sold per drink or hosted, and whether you can bring your own, is not stated.',
+   'Reviews are few and old: seven on Yelp, the newest about five years old, including one complaint about a rude greeting on a tour.',
+   'Not found: food-truck policy, parking, event hours and curfew, cancellation terms, linens.'],
+  terms:[
+   '<b>Booking terms:</b> $1,000 deposit. Payment schedule and cancellation terms not found. Tours Monday to Friday, 8am to 4pm.',
+   '<b>Contact:</b> <a href="tel:+16613924430">(661) 392-4430</a>, weekdays 8am to 4:30pm.'],
+  ask:['Is the Friday or Sunday rate really $3,250?','Is the hall air-conditioned, and can 200 be seated using the patio?','How does the bar work: hosted, per drink, or bring your own?','Can a food truck serve from the patio or lot?']},
+
+ arosa: {
+  addr:'22265 Delta Ct, Tehachapi, CA 93561', ll:'35.09812,-118.52485',
+  price:d=>d==='sun'?'Sunday price on request':'$8,950 on a Friday or Saturday', cost:d=>d==='sun'?null:[8950,8950],
+  cap:'174–200 (sources differ)', capN:174, ac:'Indoor hall; A/C not confirmed', food:'Yes, any vendors, no minimum',
+  bnote:'Arosa Pines also requires a $1M event insurance policy.',
+  sum:'A 10-acre property in west Tehachapi with an indoor reception hall, a covered dance floor and several outdoor ceremony spots. It is a raw-space venue: you bring every vendor.',
+  pros:[
+   `Bring your own caterer and vendors with no food and beverage minimum, in writing (${L('venue FAQ','https://www.arosapines.com/faq')}).`,
+   'A long day: access from 10am to 11:59pm is included.',
+   `Tables, chairs, its décor inventory, a fire pit, heaters and parking attendants are included, with “no hidden fees” (${L('pricing page','https://www.arosapines.com/investment')}).`,
+   'In Tehachapi, so no travel for local guests.',
+   'Friday and Saturday cost the same, so there is no Saturday premium.',
+   'An indoor room plus a covered dance floor as a weather backup.',
+   `A perfect 5.0 on every site with reviews, all from 2025–2026: five on ${L('WeddingWire',WW+'arosa-pines/22ed4e0ef48b2fde.html')}, one on ${L('Zola',ZO+'arosa-pines')}, three on The Knot. No complaints found.`,
+   'A March 2026 reviewer seated about 180 comfortably and held the rehearsal dinner there the night before.'],
+  cons:[
+   '$8,950 is 60–90% of the whole $10–15k budget before food or anything else. The venue’s own FAQ says the average total wedding there costs $15,000–20,000.',
+   'Air conditioning is not confirmed anywhere. The only comment about the indoor room is that guests could escape the evening chill.',
+   '200 seated is at or over most listed capacities: 174 on WeddingWire and The Knot, 200 on Zola. Indoor seated capacity alone is not published.',
+   'A $1M event insurance policy naming the venue is required at your cost.',
+   'The Sunday price is “please contact”, not published. Zola’s lower $6,950–7,950 figures look out of date.',
+   'Music must go down at 10pm and off by 10:30pm (Zola says 9:30 and 10).',
+   'No coordinator on staff.',
+   'Alcohol and bar rules are not published, and food trucks are not mentioned.',
+   'Deposit sources conflict ($1,250 on the venue’s FAQ, 25% on Zola), and no cancellation terms are published.',
+   'The review record is thin: four of the five WeddingWire reviews were posted in one week in March 2026.'],
+  terms:[
+   '<b>Booking terms:</b> $1,250 to reserve per the venue’s FAQ (Zola says 25% and a tour first). The rate is fixed on the day the contract is written.',
+   `<b>Contact:</b> <a href="tel:+16613014555">661-301-4555</a>, ${L('arosapines.com','https://www.arosapines.com')}.`],
+  ask:['How many can be seated indoors, and is the hall air-conditioned?','What is the Sunday price?','Are food trucks and your own alcohol allowed?']},
+
+ merryman: {
+  addr:'20898 Avenue 296, Exeter, CA 93221', ll:'', drive:129, away:'about 2 hr 10 min away',
+  price:()=>'$5,000–5,900', cost:()=>[5000,5900], cap:'200 (125 with the ceremony on site)', capN:200, ac:'Indoor; cooling unclear', food:'Yes',
+  sum:'A remodeled railroad packing house on Highway 198 outside Exeter, opened as a venue in 2016: exposed beams, glass walls, wood floors and a deck facing the tracks, with citrus orchards around it. About 107 miles from Tehachapi.',
+  pros:[
+   `An indoor venue that lists 200 for a reception-only booking (${L('Eventective',EV+'exeter-ca/merryman-station-727123.html')}).`,
+   'Outside catering is allowed, and there is a fully equipped kitchen.',
+   `The fee reportedly includes tables, chairs, setup, cleanup, a bridal suite, parking and event-planning help (${L('WeddingWire',WW+'merryman-station/80309c272b58c66d.html')}).`,
+   'June is off-peak on WeddingWire’s listing (peak is October only), so its lower $5,500 figure would apply.',
+   'Alcohol is listed as allowed (Cvent).',
+   'Broad ratings are good where they exist: Google 4.7 from 82 and Facebook 100% of 31 (both seen only in search snippets), Yelp about 4.3–4.5 from 12.',
+   'A distinctive building, wheelchair accessible, with lodging and food within 10 minutes.'],
+  cons:[
+   'Cooling is the central unknown. A July bride reported “absolutely no airflow” upstairs at about 100°F (WeddingWire, November 2023), and no listing confirms air conditioning in the main room.',
+   'Three separate reviewers criticise how the owner handled their events. The only wedding-site rating is 2.2 out of 5, from one review.',
+   'Ceremony plus reception on site is capped at 125 on Eventective, so 200 guests appears to work as reception-only.',
+   'The farthest venue: about 107 miles and 2 hours 10 minutes from Tehachapi, so most guests would need a hotel or a long night drive.',
+   'Prices conflict between sites ($5,000 on Eventective, $5,500–5,900 on WeddingWire) and the venue’s own site publishes none.',
+   'Parking is unclear: “included” on WeddingWire, “street parking” on Cvent.',
+   'No review from 2025 or 2026 was found.',
+   'Not found: food-truck policy, bar rules, deposit, cancellation terms, insurance, rental hours, curfew, linens.'],
+  terms:[
+   '<b>Booking terms:</b> deposit, payment schedule and cancellation terms were not found.',
+   `<b>Contact:</b> <a href="tel:+18665795653">(866) 579-5653</a>, ${L('merrymanstation.com','https://merrymanstation.com/')}.`],
+  ask:['Is the 200-seat room air-conditioned, and which floor is it on?','Is a food truck allowed?','What are the 2027 price, hours and deposit?']},
+
+ cl: {
+  addr:'22875 Ave 128, Porterville, CA 93257', ll:'', drive:110, away:'about 1 hr 50 min away',
+  cap:'200', ac:'No, outdoor', food:'Yes',
+  sum:'A five-acre outdoor ranch venue just off Highway 65 near Porterville with Sierra views: a concrete dance slab, a lawn for tables, a bar and a fireplace seating area. About 90 miles from Tehachapi.',
+  pros:[
+   `$3,000–3,500 with round tables and white folding chairs for 200 included (${L('Eventective',EV+'porterville-ca/c-l-ranch-743893.html')}).`,
+   'Outside catering is allowed, and a three-acre parking lot takes cars, buses and RVs, so a food truck has room to park and serve.',
+   'Built restrooms rather than portables: three plus one accessible.',
+   'A 3,000 sq ft concrete dance slab, a powered DJ structure, a beverage bar with a fridge and drinks trough, a fireplace with benches and a koi pond.',
+   'A perfect but small review record: Yelp 5.0 from 32 (seen in a search snippet), with owners described as accommodating. No complaints found.',
+   'Clearly active: it posted events through November 2026, and it regularly hosts large quinceañeras and proms.'],
+  cons:[
+   'Outdoor only. The one indoor room is a 20 by 40 ft bridal suite, which costs extra. Early June afternoons in Porterville are hot.',
+   'No shade structure, tent, misters or fans are mentioned anywhere, so tent and cooling rental would be an added cost.',
+   'About 90 miles and 1 hour 50 minutes from Tehachapi.',
+   'The price is not firm: a search snippet of the same listing showed $500–3,000, and the bridal suite fee is not listed.',
+   'No website and no published contract terms; everything runs through Instagram and a phone number.',
+   'Not on WeddingWire, The Knot or Zola, and only one wedding-specific recommendation was found.',
+   'Not found: alcohol rules, deposit, cancellation terms, insurance, event hours, curfew, linens, lighting after dark.'],
+  terms:[
+   '<b>Booking terms:</b> not published.',
+   '<b>Contact:</b> <a href="tel:+15593591319">(559) 359-1319</a>.'],
+  ask:['Is there any shade, tent or misting, and can they be brought in?','Is there a curfew, and what are the alcohol rules?','What is the firm 2027 price including the bridal suite?']},
+
+ dorner: {
+  addr:'18274 Old Ranch Rd, Tehachapi, CA 93561', ll:'35.08794,-118.57102', away:'about 15 min from town',
+  price:()=>'Not published', cap:'120–150', capN:150, ac:'No, outdoor', food:'Yes, licensed and insured',
+  sum:'A 20-acre working vineyard in Cummings Valley with a reclaimed-wood barn and a ceremony spot under an oak among the vines. Weddings are run by Oak & Vine Weddings and only from June to October.',
+  pros:[
+   `The package covers seven hours of exclusive use, tables, chairs, linens, setup and breakdown, event staff and on-site security (${L('Oak & Vine','https://www.oakandvinewedding.com/')}).`,
+   'Outside licensed and insured vendors are welcome, and its preferred list is not mandatory.',
+   'About 15 minutes from Tehachapi.',
+   'Bridal and groom getting-ready suites, plus two one-bedroom villas on site for the wedding night.',
+   'June is inside its season and it is booking 2027 now.',
+   'An estate winery, so the wine can come from the property.'],
+  cons:[
+   'Entirely outdoor, by its own FAQ: no indoor or covered reception space.',
+   'Its coordinator told you by email on October 21, 2026 that the maximum is 150 guests. Older listings say 120 to 150. Nothing supports 200 seated.',
+   'The same email said there is a no-cancellation policy. Neither that nor any deposit terms appear on its website.',
+   'No prices are published. The only figures found ($4,900–30,000, about $15,000 typical) are from a previous operator’s all-inclusive package.',
+   'Seven hours of venue use, the shortest window found.',
+   'Alcohol policy is not published; a working winery is likely to want its own wine served.',
+   'No wedding reviews on WeddingWire or The Knot, and Oak & Vine is a new operator with no visible track record. Google’s 4.7 from 175 mostly covers the tasting room.',
+   'Food trucks are not mentioned, and phone numbers differ across listings.'],
+  terms:[
+   '<b>Booking terms:</b> prices are given on a tour and vary by date, season and guest count.',
+   `<b>Contact:</b> Oak & Vine Weddings, <a href="tel:+16619728578">(661) 972-8578</a>, ${L('oakandvinewedding.com','https://www.oakandvinewedding.com')}.`],
+  ask:['Is 150 a hard limit?','What does a June Friday or Sunday cost?','Can you bring a food truck and your own beer?']},
+
+ paradise: {
+  addr:'1430 Weedpatch Hwy, Bakersfield, CA 93307', ll:'',
+  price:()=>'From $4,500 with catering', cap:'Unclear (sources say 150 to 2,500)', capN:150, ac:'Indoor; A/C not confirmed', food:'Not found; in-house catering',
+  sum:'A 5,000 sq ft event and concert hall on the southeast side of Bakersfield, with a stage, sound and lighting. It markets all-inclusive packages with its own catering. About 45 minutes from Tehachapi.',
+  pros:[
+   `A full wedding is listed from $4,500, described as all-inclusive with food and drink (${L('Zola',ZO+'paradise-palace-hall')}).`,
+   'Listed services include a coordinator, setup, staff, lighting and sound, a dance floor and a bridal suite.',
+   'Built for shows: a stage, DJ booth, professional sound and lighting.',
+   '200 seated is under every stated capacity.',
+   'Its Peerspace listing claims 300-plus parking spaces with truck access, and hours as late as 2am.',
+   `It is operating: concerts ran there on November 7, November 21 and December 4, 2026, and it has a ${L('website','https://paradisepalaceeventhall.com/')}, phone and email.`],
+  cons:[
+   'No outside-catering or food-truck policy was found, and the all-inclusive model may not allow bringing your own food.',
+   'What $4,500 covers for 200 guests is not stated. With catering for 200 it is unlikely to be the real total.',
+   'Air conditioning is not confirmed by any source.',
+   'Capacity figures contradict each other: 500, 1,500 and 2,500 for a 5,000 sq ft room.',
+   'The website still has builder placeholder text, and its testimonials read like template text.',
+   'Only two independent reviews exist, both posted on consecutive days in October 2024.',
+   'Mainly a concert and nightlife venue, so the look and weekend availability may not suit a wedding.',
+   'Parking information conflicts (300-plus spaces against “no free parking”), and the street number is 1430 on one listing and 1440 on another.',
+   'Not found: deposit, cancellation terms, security, insurance, alcohol rules.'],
+  terms:[
+   '<b>Booking terms:</b> not published.',
+   '<b>Contact:</b> <a href="tel:+16616909127">661-690-9127</a>.'],
+  ask:['Can you bring outside food, such as a food truck?','What exactly does $4,500 include for 200 guests?','Is the hall air-conditioned?']},
+
+ vets: {
+  addr:'125 E F St, Tehachapi, CA 93561', ll:'35.13101,-118.44726',
+  price:()=>'About $430 for 10 hours', cost:()=>[428,428], cap:'100 (120 with the second room)', capN:100, ac:'Indoor; A/C not confirmed', food:'Not stated; kitchen included',
+  bnote:'The Veterans Hall figure is 10 hours at county rates; insurance and a refundable $500 deposit are extra.',
+  sum:'The Kern County veterans building in downtown Tehachapi, rented by the hour through county Parks. A plain civic hall with a kitchen.',
+  pros:[
+   `By far the lowest price: $50 per hour for the first six hours and $30 after, so about $430 for a 10-hour day (${L('county fees',KC+'facilities/building-rentals/building-fees-deposits-insurance')}).`,
+   'Indoors, in downtown Tehachapi, minutes from home, hotels and restaurants.',
+   'Kitchen use is included at no charge.',
+   'Alcohol is allowed, with no corkage or required bartender published.',
+   'Billed by the hour, so you set the length of the day.',
+   `2027 dates only opened to the public on December 1, 2026, so early June may still be free (${L('reservations',KC+'reservations/building-reservations')}).`,
+   'The required insurance can be bought through the Parks Division.'],
+  cons:[
+   `It does not seat 200. The county lists the main room at 100 for a banquet (210 standing) and the second room at 20 (${L('county table',KC+'facilities/building-rentals')}). The 155 figure reported earlier belongs to a different hall.`,
+   `American Legion Post 221 at the same address publishes its own ${L('rental rules','https://www.post221.org/rental-info')}, which bar private celebrations and alcohol when minors are present. Whose rules apply to a wedding there is unresolved.`,
+   'Air conditioning is not documented.',
+   'Serving alcohol requires host liquor liability insurance and a paid licensed security guard.',
+   '$1M general liability insurance is required for every event.',
+   'A $500 cleaning deposit, returned four to six weeks later less deductions; you do all décor and cleanup.',
+   'Tables, chairs, linens, parking, curfew and cancellation terms are not published.',
+   'Booked by appointment through a Bakersfield office on weekdays. No reviews or wedding photos were found.'],
+  terms:[
+   '<b>Booking terms:</b> fees paid in advance, plus an $8 permit fee and a non-refundable application fee; at least 30 days’ notice.',
+   '<b>Contact:</b> Kern County Parks, <a href="tel:+16618687000">(661) 868-7000</a>.'],
+  ask:['Can the two rooms be combined, and is 200 allowed any other way?','Do the county’s rules or the American Legion’s apply to a wedding?','Is there air conditioning, and are tables and chairs provided?']}
+};
+VENUES.forEach(v => Object.assign(v, MORE[v.id] || {}));
+
 const FOODS = [
  {id:'innout', name:'In-N-Out Cookout Truck',
   cost:g=>[Math.max(3250,g*17.5),Math.max(3250,g*22.5)],
@@ -578,8 +912,9 @@ const CALLS = [
  {id:'innout', who:'In-N-Out', tel:'+18887007774', num:'(888) 700-7774', q:'Will a truck come to Tehachapi, and at what trip charge?'},
  {id:'mirabelle', who:'Mirabelle Estate', tel:'+16613000796', num:'(661) 300-0796', q:'What does the build-your-own package cost, which early June 2027 dates are open, and are food trucks allowed?'},
  {id:'bvc', who:'Bear Valley Church', tel:'+16618210183', num:'661-821-0183', q:'How many do the sanctuary and Fellowship Hall seat, and how does gate access work for 200 guests?'},
- {id:'womans', who:'Woman’s Club of Bakersfield', link:'https://womansclubbakersfield.org/rental-info', q:'What is the rate for a Friday, Saturday or Sunday in early June 2027, and are food trucks allowed?'},
- {id:'day', who:'Between the two of you', q:'Which day: Friday June 4, Saturday June 5 or Sunday June 6? Bear Valley Church usually rules out Saturday evening, and KLEA is $1,600 cheaper on Friday or Sunday.'}
+ {id:'womans', who:'Woman’s Club of Bakersfield', tel:'+16613257889', num:'661-325-7889', q:'What is the 2027 rate for a Friday, Saturday or Sunday in early June, and are food trucks allowed?'},
+ {id:'westchester', who:'The Westchester', tel:'+16616152801', num:'(661) 615-2801', q:'Is the ballroom air-conditioned, and can a food truck serve from the lot?'},
+ {id:'day', who:'Between the two of you', q:'Which day: Friday June 4, Saturday June 5 or Sunday June 6? Bear Valley Church usually rules out Saturday evening, The Westchester is $2,000 cheaper on Sunday, and KLEA may be $1,600 cheaper on Friday or Sunday.'}
 ];
 
 /* ---------- saved state ---------- */
@@ -614,7 +949,7 @@ function renderDays(){
 }
 $('days').addEventListener('click', e => {
   const b = e.target.closest('.day'); if(!b) return;
-  S.day = b.dataset.day; save(); renderAll();
+  S.day = b.dataset.day; save(); push('day', S.day); renderAll();
 });
 
 /* ---------- venues and ranking ---------- */
@@ -633,7 +968,7 @@ function move(id, how){
   const j = how==='top' ? 0 : i + (how==='up' ? -1 : 1);
   if(j < 0 || j >= o.length || j === i) return;
   o.splice(i,1); o.splice(j,0,id);
-  S.ranks[S.me] = o; S.rt[S.me] = Date.now(); save();
+  S.ranks[S.me] = o; S.rt[S.me] = Date.now(); save(); push('ranks/'+S.me, o); push('rt/'+S.me, S.rt[S.me]);
 }
 $('who').addEventListener('click', e => { const b=e.target.closest('.chip'); if(!b) return; S.me=b.dataset.who; save(); renderVenues(); renderCalls(); });
 $('sort').addEventListener('change', e => { S.sort=e.target.value; save(); renderVenues(); });
@@ -665,6 +1000,15 @@ function venueHTML(v, n, total){
       <div class="pros"><h4>For it</h4><ul>${v.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div>
       <div class="cons"><h4>Against it</h4><ul>${v.cons.map(x=>`<li>${x}</li>`).join('')}</ul></div>
     </div>`;
+  const asks = v.ask ? `<div class="asks"><h4>Still to ask</h4><ul>${v.ask.map(x=>`<li>${x}</li>`).join('')}</ul></div>` : '';
+  const q = encodeURIComponent(v.addr);
+  const map = `<div class="mapwrap">
+      <h4>From above</h4>
+      <iframe class="map" title="Satellite map of ${esc(v.name)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${q}&t=k&z=18&output=embed"></iframe>
+      <p class="maplinks">${v.addr}. ${L('Open in Google Maps','https://www.google.com/maps/search/?api=1&query='+q)}
+        ${v.ll ? L('Street View nearby','https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+v.ll) : ''}
+        ${L('Directions from Tehachapi','https://www.google.com/maps/dir/?api=1&origin=Tehachapi%2C+CA&destination='+q)}</p>
+    </div>`;
   const terms = v.terms.length ? `<div class="terms">${v.terms.map(t=>`<p>${t}</p>`).join('')}</div>` : '';
   return `<article class="venue" id="v-${v.id}">${rank}${head}
     <div class="vbody" id="b-${v.id}">
@@ -676,7 +1020,7 @@ function venueHTML(v, n, total){
         <div><dt>Indoor with A/C</dt><dd>${v.ac}</dd></div>
         <div><dt>Outside catering</dt><dd>${v.food}</dd></div>
       </dl>
-      ${photos}${pc}${terms}
+      ${photos}${pc}${terms}${asks}${map}
       <div class="own">
         ${mine && n>1 ? `<button class="btn" data-move="top" data-id="${v.id}">Make this ${PEOPLE[S.me]}’s number 1</button>` : '<span></span>'}
         <textarea data-vnote="${v.id}" aria-label="Your notes on ${esc(v.name)}" placeholder="Notes: what they said on the phone, how the tour felt">${esc(S.vnote[v.id]||'')}</textarea>
@@ -721,7 +1065,7 @@ $('vlist').addEventListener('click', e => {
 });
 $('vlist').addEventListener('input', e => {
   const id = e.target.dataset.vnote; if(!id) return;
-  S.vnote[id] = e.target.value; save();
+  S.vnote[id] = e.target.value; save(); pushSoon('vnote/'+id, e.target.value);
 });
 
 /* ---------- lightbox ---------- */
@@ -782,9 +1126,10 @@ function renderBudget(){
     `<li><span>On a $10,000 budget</span>${left(10000)}</li>` +
     `<li><span>On a $15,000 budget</span>${left(15000)}</li>`;
   const notes = [];
-  if(v.capN && S.guests > v.capN) notes.push(`<span class="over">${v.name} seats ${v.cap.toLowerCase()}, fewer than ${S.guests} guests.</span>`);
+  if(v.capN && S.guests > v.capN) notes.push(`<span class="over">${v.name} seats ${v.cap.toLowerCase()}, which is short of ${S.guests} guests.</span>`);
   if(v.id==='bvc') notes.push('Bear Valley Church’s capacity is not published.');
-  if(v.id==='mirabelle') notes.push('Mirabelle’s figure is the reception alone; listings add about $3,000 for a ceremony there.');
+  if(v.id==='mirabelle') notes.push('Mirabelle’s figure is the reception alone; listings add $2,000–3,000 for a ceremony there.');
+  if(v.bnote) notes.push(v.bnote);
   if(f.note) notes.push(f.note);
   notes.push('Estimates from public listings, not quotes.');
   $('bNote').innerHTML = notes.join(' ');
@@ -821,14 +1166,14 @@ function renderTimeline(){
 }
 $('tl').addEventListener('change', e => {
   const id = e.target.dataset.task; if(!id) return;
-  e.target.checked ? S.done[id]=1 : delete S.done[id]; save(); renderTimeline();
+  e.target.checked ? S.done[id]=1 : delete S.done[id]; save(); push('done/'+id, e.target.checked ? 1 : null); renderTimeline();
   document.querySelector(`[data-task="${id}"]`)?.focus();
 });
 
 /* ---------- calls ---------- */
 function renderCalls(){
   const n = CALLS.filter(c => S.call[c.id]).length;
-  $('cProg').textContent = n === CALLS.length ? 'All five answered.' : `${n} of ${CALLS.length} answered`;
+  $('cProg').textContent = n === CALLS.length ? 'All answered.' : `${n} of ${CALLS.length} answered`;
   $('cBar').style.width = (n/CALLS.length*100)+'%';
   $('callList').innerHTML = CALLS.map(c => `
     <li class="call${S.call[c.id]?' done':''}">
@@ -843,49 +1188,122 @@ function renderCalls(){
 }
 $('callList').addEventListener('change', e => {
   const id = e.target.dataset.call; if(!id) return;
-  e.target.checked ? S.call[id]=1 : delete S.call[id]; save(); renderCalls();
+  e.target.checked ? S.call[id]=1 : delete S.call[id]; save(); push('call/'+id, e.target.checked ? 1 : null); renderCalls();
   document.getElementById('c-'+id)?.focus();
 });
 $('callList').addEventListener('input', e => {
   const id = e.target.dataset.cnote; if(!id) return;
-  S.cnote[id] = e.target.value; save();
+  S.cnote[id] = e.target.value; save(); pushSoon('cnote/'+id, e.target.value);
 });
 
-/* ---------- share and reset ---------- */
-const say = t => { $('said').textContent = t; clearTimeout(say.t); say.t = setTimeout(()=>$('said').textContent='', 5000); };
-const pack = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const unpack = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+/* ---------- live sync (Firebase Realtime Database over plain HTTP) ---------- */
+const DB_URL = 'https://wedding-venues-fb532-default-rtdb.firebaseio.com';   // e.g. https://your-project-default-rtdb.firebaseio.com  (empty = this device only)
+const SHARED = ['day','ranks','rt','vnote','cnote','done','call'];
+const KKEY = 'wedding-venues-room';
+let room = null; try { room = localStorage.getItem(KKEY); } catch(e){}
+const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+const roomUrl = path => `${DB_URL}/w/${room}${path ? '/' + path : ''}.json`;
+const live = () => !!(DB_URL && room);
+function setLive(t, ok){ const el = $('live'); el.textContent = t; el.className = 'live' + (ok ? ' on' : ''); }
+function push(path, value){
+  if(!live()) return;
+  fetch(roomUrl(path), value === null ? {method:'DELETE'} : {method:'PUT', body:JSON.stringify(value)})
+    .catch(() => setLive('Offline. Changes are saved on this device.', false));
+}
+const timers = {};
+function pushSoon(path, value){ clearTimeout(timers[path]); timers[path] = setTimeout(() => push(path, value === '' ? null : value), 500); }
+
+let renderWaiting = false;
+function renderShared(){
+  const a = document.activeElement;
+  if(a && a.tagName === 'TEXTAREA'){ renderWaiting = true; return; }
+  renderWaiting = false; renderAll();
+}
+document.addEventListener('focusout', () => { if(renderWaiting) setTimeout(renderShared, 0); });
+
+function setAt(obj, path, data){
+  const parts = path.split('/').filter(Boolean);
+  if(!parts.length) return data || {};
+  let o = obj;
+  parts.slice(0,-1).forEach(k => { if(typeof o[k] !== 'object' || o[k] === null) o[k] = {}; o = o[k]; });
+  const last = parts[parts.length-1];
+  if(data === null) delete o[last]; else o[last] = data;
+  return obj;
+}
+function adopt(remote){
+  const blank = fresh();
+  for(const k of SHARED){
+    S[k] = remote[k] === undefined ? blank[k] : remote[k];
+  }
+  S.ranks = Object.assign({bj:[],sarah:[]}, S.ranks);
+  save(); renderShared();
+}
+let remote = null;
+function firstLoad(data){
+  remote = data || {};
+  // Bring anything newer on this device up to the shared copy, then adopt the shared copy.
+  for(const p of Object.keys(PEOPLE)){
+    const mineT = S.rt[p] || 0, theirT = (remote.rt||{})[p] || 0;
+    if(mineT > theirT && (S.ranks[p]||[]).length){
+      setAt(remote, 'ranks/'+p, S.ranks[p]); setAt(remote, 'rt/'+p, mineT);
+      push('ranks/'+p, S.ranks[p]); push('rt/'+p, mineT);
+    }
+  }
+  for(const k of ['done','call']) for(const id in S[k]) if(!(remote[k]||{})[id]){ setAt(remote, k+'/'+id, 1); push(k+'/'+id, 1); }
+  for(const k of ['vnote','cnote']) for(const id in S[k]) if(S[k][id] && !(remote[k]||{})[id]){ setAt(remote, k+'/'+id, S[k][id]); push(k+'/'+id, S[k][id]); }
+  if(!remote.day){ remote.day = S.day; push('day', S.day); }
+  adopt(remote);
+}
+function connect(){
+  if(!live()){ setLive('', false); return; }
+  setLive('Connecting…', false);
+  const es = new EventSource(roomUrl(''));
+  es.addEventListener('put', e => {
+    const m = JSON.parse(e.data);
+    if(remote === null && m.path === '/'){ firstLoad(m.data); }
+    else { remote = setAt(remote || {}, m.path, m.data); adopt(remote); }
+    setLive('Live. Changes show up for both of you.', true);
+  });
+  es.addEventListener('patch', e => {
+    const m = JSON.parse(e.data);
+    for(const k in m.data) remote = setAt(remote || {}, m.path.replace(/\/$/,'') + '/' + k, m.data[k]);
+    adopt(remote);
+  });
+  es.onerror = () => setLive('Reconnecting…', false);
+}
+
+/* ---------- invite link and reset ---------- */
+const say = t => { $('said').textContent = t; clearTimeout(say.t); say.t = setTimeout(()=>$('said').textContent='', 6000); };
+if(DB_URL){
+  const m = location.hash.match(/^#k=([a-z0-9]{20,})$/);
+  if(m){
+    const HAD = HAD_SAVED;
+    if(room && room !== m[1]){ S = Object.assign(fresh(), {me:S.me}); }   // joining a different shared copy
+    room = m[1]; try { localStorage.setItem(KKEY, room); } catch(e){}
+    if(!HAD) S.me = 'sarah';
+    history.replaceState(null,'',location.pathname);
+    setTimeout(() => say('Joined. You are now both on the same copy.'), 0);
+  }
+  if(!room){ room = newKey(); try { localStorage.setItem(KKEY, room); } catch(e){} }
+}
 $('share').addEventListener('click', async () => {
-  const url = location.origin + location.pathname + '#s=' + pack(S);
-  try { await navigator.clipboard.writeText(url); say(`Link copied. Send it to ${PEOPLE[other(S.me)]}.`); }
-  catch(e){ location.hash = 's=' + pack(S); say('Copying was blocked. The link is now in the address bar; copy it from there.'); }
+  if(!DB_URL){ say('Live sharing is not switched on yet.'); return; }
+  const url = location.origin + location.pathname + '#k=' + room;
+  try { await navigator.clipboard.writeText(url); say(`Invite link copied. Send it to ${PEOPLE[other(S.me)]}; it only needs opening once.`); }
+  catch(e){ location.hash = 'k=' + room; say('Copying was blocked. The invite link is now in the address bar; copy it from there.'); }
 });
 let armed = false;
 $('reset').addEventListener('click', () => {
-  if(!armed){ armed = true; $('reset').textContent = 'Press again to clear rankings, ticks and notes'; setTimeout(()=>{armed=false; $('reset').textContent='Clear everything saved here';}, 4000); return; }
-  armed = false; S = fresh(); save(); $('reset').textContent = 'Clear everything saved here'; renderAll(); say('Cleared.');
+  const label = 'Clear all rankings, ticks and notes';
+  if(!armed){ armed = true; $('reset').textContent = live() ? 'Press again to clear them for both of you' : 'Press again to clear them'; setTimeout(()=>{armed=false; $('reset').textContent=label;}, 4000); return; }
+  armed = false; const me = S.me; S = Object.assign(fresh(), {me}); save(); $('reset').textContent = label;
+  if(live()){ remote = {day:S.day}; fetch(roomUrl(''), {method:'PUT', body:JSON.stringify(remote)}); }
+  renderAll(); say('Cleared.');
 });
-let incoming = null;
-if(location.hash.startsWith('#s=')){
-  try { incoming = unpack(location.hash.slice(3)); } catch(e){ incoming = null; }
-  if(incoming && typeof incoming === 'object'){
-    const got = [];
-    for(const p of Object.keys(PEOPLE)){
-      const theirs = (incoming.rt||{})[p] || 0;
-      if(Array.isArray((incoming.ranks||{})[p]) && incoming.ranks[p].length && theirs > (S.rt[p]||0)){
-        S.ranks[p] = incoming.ranks[p]; S.rt[p] = theirs; got.push(PEOPLE[p] + '’s ranking');
-      }
-    }
-    for(const k of ['done','call']) Object.assign(S[k], incoming[k]||{});
-    for(const k of ['vnote','cnote']) for(const id in (incoming[k]||{})) if(!S[k][id]) S[k][id] = incoming[k][id];
-    if(!HAD_SAVED){ if(PEOPLE[incoming.me]) S.me = other(incoming.me); if(incoming.day) S.day = incoming.day; }
-    save(); history.replaceState(null,'',location.pathname);
-    setTimeout(() => say(got.length ? `Loaded ${got.join(' and ')} from the link.` : 'Link opened. Nothing newer than what is already here.'), 0);
-  }
-}
 
 function renderAll(){ renderDays(); renderVenues(); renderBudget(); renderTimeline(); renderCalls(); }
 renderAll();
+connect();
 </script>
 </body>
 </html>
