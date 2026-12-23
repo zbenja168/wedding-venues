@@ -76,18 +76,26 @@ section > .wrap > h2 + p{margin-top:.6rem}
 .chip{appearance:none;border:1.5px solid var(--line);background:var(--sheet);border-radius:99px;padding:.35rem .85rem;cursor:pointer;font-weight:500;font-size:.9375rem}
 .chip:hover{border-color:var(--oak)}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.field{display:flex;align-items:center;gap:.5rem;font-size:.9375rem;color:var(--soft)}
+.field{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:.9375rem;color:var(--soft)}
 select{background:var(--sheet);border:1.5px solid var(--line);border-radius:8px;padding:.4rem .6rem}
-.count{color:var(--soft);font-size:.9375rem;margin-bottom:.75rem}
+.count{color:var(--soft);font-size:.9375rem;margin-bottom:.75rem;min-height:1.5em}
 
 /* venues */
 .venues{display:flex;flex-direction:column;gap:.6rem}
-.venue{background:var(--sheet);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.venue{background:var(--sheet);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:3.25rem minmax(0,1fr)}
+.venue .vbody{grid-column:1/-1}
+.rank{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;background:var(--stone-tint);padding:.4rem 0}
+.rank .pos{font-family:var(--display);font-size:1.5rem;line-height:1.1}
+.mv{appearance:none;border:0;background:none;cursor:pointer;width:2.25rem;height:1.6rem;border-radius:6px;font-size:.8rem;color:var(--ink)}
+.mv:hover:not(:disabled){background:var(--ink);color:#fff}
+.mv:disabled{opacity:.25;cursor:default}
+.tag.who-bj{background:var(--dusk-tint);color:#274766}
+.tag.who-sarah{background:var(--gold-tint);color:#6F4905}
 .venue.is-front{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
 .venue.is-out{background:transparent}
 .vhead{display:grid;grid-template-columns:7.5rem 1fr auto;gap:1rem;align-items:center;width:100%;text-align:left;background:none;border:0;padding:.75rem;cursor:pointer}
 .venue.is-out .vhead{grid-template-columns:1fr auto;padding:.6rem .9rem}
-.vthumb{width:7.5rem;height:5.25rem;object-fit:cover;border-radius:8px;background:var(--stone-tint)}
+.vthumb{display:block;width:7.5rem;height:5.25rem;object-fit:cover;border-radius:8px;background:var(--stone-tint)}
 .vname{font-family:var(--display);font-size:1.3rem;line-height:1.15}
 .venue.is-out .vname{font-size:1.05rem}
 .vsum{color:var(--soft);font-size:.9375rem;margin-top:.2rem;max-width:44rem}
@@ -237,14 +245,6 @@ dialog figcaption a{color:#CFE3D9}
 </head>
 <body>
 
-<div class="banner" id="banner" hidden>
-  <div class="wrap">
-    <span>This link carries saved picks and notes. Loading them replaces what is saved on this device.</span>
-    <button class="btn" id="loadShared">Load them</button>
-    <button class="btn quiet" id="skipShared">Keep mine</button>
-  </div>
-</div>
-
 <div class="bar">
   <div class="wrap">
     <nav aria-label="Sections">
@@ -261,7 +261,7 @@ dialog figcaption a{color:#CFE3D9}
 <header class="top">
   <div class="wrap">
     <h1>Where to hold the wedding</h1>
-    <p class="lede">Three venues fit an early June 2027 wedding for about 200 guests, indoors, on a $10–15k total budget: Mirabelle Estate, the Woman’s Club of Bakersfield, and Bear Valley Church. Prices come from public listings and are not confirmed quotes.</p>
+    <p class="lede">Eleven venues for an early June 2027 wedding with about 200 guests, on a $10–15k total budget. None is ruled in or out: rank them yourselves below. Prices come from public listings and are not confirmed quotes.</p>
     <p class="dayq" id="dayq">Pick a day. Prices, warnings and the timeline follow it.</p>
     <div class="days" role="group" aria-labelledby="dayq" id="days"></div>
     <p class="countdown" id="countdown"></p>
@@ -271,17 +271,11 @@ dialog figcaption a{color:#CFE3D9}
 <section id="venues">
   <div class="wrap">
     <h2>Venues</h2>
-    <p class="lede">Open a venue for the details, photos and a place for your own notes.</p>
+    <p class="lede">Say who you are, then move venues up and down until the order is yours. Open a venue for details, photos and notes.</p>
     <div class="controls">
-      <div class="chips" role="group" aria-label="Show" id="fitChips"></div>
-      <div class="chips" role="group" aria-label="Town" id="townChips"></div>
-      <label class="field">Sort by
-        <select id="sort">
-          <option value="fit">Best fit</option>
-          <option value="price">Lowest price</option>
-          <option value="cap">Most seats</option>
-          <option value="drive">Closest to Tehachapi</option>
-        </select>
+      <div class="field"><span id="whoL">Ranking as</span><div class="chips" role="group" aria-labelledby="whoL" id="who"></div></div>
+      <label class="field">Order by
+        <select id="sort"></select>
       </label>
     </div>
     <p class="count" id="vcount" aria-live="polite"></p>
@@ -348,7 +342,7 @@ dialog figcaption a{color:#CFE3D9}
       <li>In-N-Out books by phone at <a href="tel:+18887007774">(888) 700-7774</a>, first come, first served, up to a year ahead, so early June 2027 is already bookable.</li>
       <li>A trip charge of $500–800 is reported on top of the minimum.</li>
       <li>The Dorner coordinator said she has never had a couple successfully book the In-N-Out truck.</li>
-      <li>The customer arranges permits and parking for any truck, and no shortlisted venue publishes a food-truck policy.</li>
+      <li>The customer arranges permits and parking for any truck, and no venue publishes a food-truck policy.</li>
     </ul>
   </div>
 </section>
@@ -361,11 +355,11 @@ dialog figcaption a{color:#CFE3D9}
     <div class="pbar"><i id="cBar"></i></div>
     <ul class="calls" id="callList"></ul>
     <div class="save">
-      <button class="btn" id="share">Copy a link with our picks and notes</button>
+      <button class="btn" id="share">Copy a link to send</button>
       <button class="btn quiet" id="reset">Clear everything saved here</button>
       <span class="said" id="said" role="status"></span>
     </div>
-    <p class="note" style="max-width:46rem">Picks, ticks and notes are saved in this browser only. To move them to another phone or computer, copy the link and open it there.</p>
+    <p class="note" style="max-width:46rem">Rankings, ticks and notes are saved in this browser only. To share them, copy the link and send it. Opening a link adds the sender’s ranking to yours without changing your own.</p>
   </div>
 </section>
 
@@ -398,13 +392,13 @@ const DAYS = [
   {id:'sun', dow:'Sunday',   date:new Date(2027,5,6), shift:1,  fx:'KLEA is $3,250'}
 ];
 
-const FIT = {front:'Front-runner', backup:'Backup', possible:'Possible', out:'Ruled out'};
-const FIT_ORDER = {front:0, backup:1, possible:2, out:3};
+const PEOPLE = {bj:'BJ', sarah:'Sarah'};
+const other = p => p==='bj' ? 'sarah' : 'bj';
 
 const VENUES = [
- {id:'mirabelle', name:'Mirabelle Estate', fit:'front', town:'Tehachapi', drive:0,
+ {id:'mirabelle', name:'Mirabelle Estate', town:'Tehachapi', drive:0,
   price:()=>'$4,500–4,950 reception', cost:()=>[4500,4950], cap:'250–300', capN:250, ac:'Yes', food:'Appears allowed',
-  sum:'The strongest local option: an air-conditioned barn hall in Tehachapi that seats 250 to 300. It was Rose Garden Estate until a sale closed in January 2025.',
+  sum:'An air-conditioned barn hall in Tehachapi that seats 250 to 300. It was Rose Garden Estate until a sale closed in January 2025.',
   pros:[
    'In Tehachapi at 24492 Bear Valley Rd, so no travel for local guests.',
    `5,000 sq ft converted barn with full air conditioning and heating (${L('sale listing','https://jamesoutland.net/ca/tehachapi/24492-bear-valley')}, January 2025).`,
@@ -430,9 +424,9 @@ const VENUES = [
    ['mirabelle-hall-old','A wider, unstaged view of the hall, showing its size and the windows. From the '+L('January 2025 sale listing','https://jamesoutland.net/ca/tehachapi/24492-bear-valley')+', so the decor is the previous owner’s.','Wide view of the hall with many tables'],
    ['mirabelle-lawn','The ceremony lawn and valley view at a real 2019 wedding, from a '+L('Junebug Weddings feature','https://junebugweddings.com/wedding-blog/vintage-inspired-wedding-rose-garden-estate/')+' when the venue was Rose Garden Estate.','Ceremony arch on the lawn with a valley view']]},
 
- {id:'womans', name:'Woman’s Club of Bakersfield', fit:'backup', town:'Bakersfield', drive:45,
+ {id:'womans', name:'Woman’s Club of Bakersfield', town:'Bakersfield', drive:45, away:'about 45 min away',
   price:()=>'$1,500–5,000 (sources conflict)', cost:()=>[1500,5000], cap:'200–325', capN:200, ac:'Yes', food:'Yes, and own alcohol',
-  sum:'The best backup: the only venue where air conditioning, room for 200 and bring-your-own catering and alcohol are all stated in writing. It is at 2030 18th St, about 45 minutes from Tehachapi.',
+  sum:'The only venue where air conditioning, room for 200 and bring-your-own catering and alcohol are all stated in writing. It is at 2030 18th St, about 45 minutes from Tehachapi.',
   pros:[
    `“Fully air-conditioned”, with a catering kitchen (${L('WeddingWire','https://www.weddingwire.com/biz/womans-club-of-bakersfield-bakersfield/735f4c401773b6ce.html')}).`,
    'Seats 200 for dinner by the most cautious source and 325 by others.',
@@ -451,10 +445,10 @@ const VENUES = [
    ['womans-club-street','The side entrance and street. Visitor photo from the club’s Google Maps listing.','Side of the building from the street'],
    ['womans-club-plain','The ballroom with a plain setup and no decor, which shows the room and floor as they are. Visitor photo from the club’s Google Maps listing.','Ballroom with round tables and folding chairs']]},
 
- {id:'bvc', name:'Bear Valley Church', fit:'possible', town:'Tehachapi', drive:0,
+ {id:'bvc', name:'Bear Valley Church', town:'Tehachapi', drive:0,
   price:()=>'$1,000–2,000 in honorariums', cost:()=>[1000,2000], cap:'Not published', capN:0, ac:'Indoor; A/C not confirmed', food:'Self-arranged',
   warn:d=>d==='sat'?'Saturday evening events are usually not allowed here because of Sunday services.':'',
-  sum:'The cheapest option, but with firm rules and an unknown capacity. It is at 26180 Plateau Way inside the gated Bear Valley Springs community. Details come from the church’s event and wedding info sheet (revised 9/22), sent by the church office on October 27, 2026.',
+  sum:'The lowest cost found, with firm rules and an unknown capacity. It is at 26180 Plateau Way inside the gated Bear Valley Springs community. Details come from the church’s event and wedding info sheet (revised 9/22), sent by the church office on October 27, 2026.',
   pros:[
    'No venue fee. Honorariums for volunteers plus custodial service at about $100 per hour usually total $1,000–2,000 for a wedding and reception.',
    `Local, and has a Fellowship Hall as well as the sanctuary (${L('church site','https://bearvalleychurch.org/sunday')}).`,
@@ -477,9 +471,9 @@ const VENUES = [
    ['bvc-sanctuary','Inside the sanctuary during a Sunday service. Church photo from '+L('bearvalleychurch.org','https://bearvalleychurch.org/')+'.','Full sanctuary with curved wooden beams'],
    ['bvc-floorplan','The church’s floor plan, from its '+L('Sunday page','https://bearvalleychurch.org/sunday')+'. The Fellowship Hall is close to the sanctuary in size and has a kitchen beside it. No exterior photo and no confirmed photo of the Fellowship Hall were found.','Floor plan showing the sanctuary, Fellowship Hall and kitchen']]},
 
- {id:'westchester', name:'The Westchester', fit:'possible', town:'Bakersfield', drive:45,
+ {id:'westchester', name:'The Westchester', town:'Bakersfield', drive:45, away:'about 45 min away',
   price:()=>'$3,995–8,000', cost:()=>[3995,8000], cap:'250', capN:250, ac:'Indoor; A/C not confirmed', food:'Yes',
-  sum:`Works only if its low-end price applies: the ballroom runs $3,995–8,000 (${L('Eventective',EV+'bakersfield-ca/the-westchester-event-center-676215.html')}).`,
+  sum:`An indoor ballroom in Bakersfield. It runs $3,995–8,000 (${L('Eventective',EV+'bakersfield-ca/the-westchester-event-center-676215.html')}).`,
   pros:['Plenty of room: 630 maximum, about 250 for a seated dinner.','Outside catering is allowed.','Indoor ballroom.'],
   cons:['The top of the price range would take more than half the total budget.','Which dates get the $3,995 rate is not published.','About 45 minutes from Tehachapi.','Air conditioning, alcohol rules and deposit terms were not found.'],
   terms:[],
@@ -487,10 +481,10 @@ const VENUES = [
    ['westchester-reception','Inside, set for a reception. Venue photo from its '+L('Eventective listing',EV+'bakersfield-ca/the-westchester-event-center-676215.html')+'.','Ballroom set with round tables and chandeliers'],
    ['westchester-ceremony','Inside, set for a ceremony. Venue photo from the same listing. No exterior photo was found.','Ballroom with rows of chairs facing an arch']]},
 
- {id:'klea', name:'KLEA Banquet Hall', fit:'possible', town:'Bakersfield', drive:45,
+ {id:'klea', name:'KLEA Banquet Hall', town:'Bakersfield', drive:45, away:'about 45 min away',
   price:d=>d==='sat'?'$4,850 on a Saturday':'$3,250 on a Friday or Sunday', cost:d=>d==='sat'?[4850,4850]:[3250,3250], cap:'180', capN:180, ac:'Indoor; A/C not confirmed', food:'Yes, insured caterers',
   warn:d=>d==='sat'?'Saturday costs $1,600 more here than Friday or Sunday.':'',
-  sum:`Fits the budget on a Friday or Sunday but seats only 180 for dinner (${L('Eventective',EV+'bakersfield-ca/klea-banquet-hall-109500.html')}).`,
+  sum:`A Bakersfield banquet hall with published prices that seats 180 for dinner (${L('Eventective',EV+'bakersfield-ca/klea-banquet-hall-109500.html')}).`,
   pros:['Clear published pricing: from $3,250 on Friday or Sunday, from $4,850 on Saturday.','Outside catering is allowed if the caterer is insured.','The $1,000 deposit is refundable.'],
   cons:['180 seats means cutting about 20 guests.','About 45 minutes from Tehachapi.','Air conditioning and alcohol rules were not found.'],
   terms:[],
@@ -499,46 +493,58 @@ const VENUES = [
    ['klea-room','Inside the banquet room. Venue photo from the same listing.','Banquet room with round tables'],
    ['klea-lawn','The ceremony lawn. Photo posted to the venue’s Yelp page, via '+L('MapQuest',MQ+'klea-banquet-hall-346105459')+'; who took it is not verified.','Lawn with white chairs facing a pergola']]},
 
- {id:'arosa', name:'Arosa Pines', fit:'out', town:'Tehachapi', drive:0,
+ {id:'arosa', name:'Arosa Pines', town:'Tehachapi', drive:0,
   price:()=>'$6,950–8,950', cost:()=>[6950,8950], cap:'174–180', capN:174, ac:'Indoor and outdoor', food:'Yes',
-  sum:`Over budget and too small: $8,950 April to October on ${L('WeddingWire','https://www.weddingwire.com/biz/arosa-pines/22ed4e0ef48b2fde.html')} ($6,950–7,950 on ${L('Zola','https://www.zola.com/wedding-vendors/wedding-venues/arosa-pines')}), with listed capacity of 174 and one reviewer seating about 180. In its favor: local, scenic, bring your own caterer, and five 5-star reviews in 2026.`,
-  short:'Over budget and too small',
+  sum:'A scenic Tehachapi venue with an indoor reception hall and an outdoor ceremony area.',
+  pros:['Local and scenic.','Couples bring their own caterer.','Five 5-star reviews in 2026.'],
+  cons:[`$8,950 April to October on ${L('WeddingWire','https://www.weddingwire.com/biz/arosa-pines/22ed4e0ef48b2fde.html')} ($6,950–7,950 on ${L('Zola','https://www.zola.com/wedding-vendors/wedding-venues/arosa-pines')}), which is more than half the total budget.`,'Listed capacity is 174, and one reviewer seated about 180.'],
+  terms:[],
   photos:[
    ['arosa-ceremony','The outdoor ceremony area. Venue photo from its '+L('Zola listing','https://www.zola.com/wedding-vendors/wedding-venues/arosa-pines')+'.','Benches on a patio facing an arch and hills'],
    ['arosa-hall','Inside the reception hall. Venue photo from the same listing.','Long tables under string lights'],
    ['arosa-arbor','Photo posted to the venue’s Yelp page, via '+L('MapQuest',MQ+'arosa-pines-790081475')+'; who took it is not verified.','Chandelier hanging from a timber arbor']]},
 
- {id:'merryman', name:'Merryman Station', fit:'out', town:'Exeter', drive:115,
+ {id:'merryman', name:'Merryman Station', town:'Exeter', drive:115, away:'nearly 2 hours away',
   price:()=>'$5,000–5,900', cost:()=>[5000,5900], cap:'200 maximum', capN:200, ac:'Indoor; heat complaint', food:'Yes',
-  sum:`At its limit on every count: 200 is the maximum, a reception costs $5,000–5,900 (${L('Eventective',EV+'exeter-ca/merryman-station-727123.html')}), and it is nearly two hours away. A July bride reported “absolutely no airflow” upstairs at about 100°F and a difficult owner (${L('WeddingWire','https://www.weddingwire.com/biz/merryman-station/80309c272b58c66d.html')}, November 2023). In its favor: a historic indoor building that allows outside catering.`,
-  short:'At its limit on size, price and distance',
+  sum:'A historic indoor building in Exeter, nearly two hours from Tehachapi.',
+  pros:['Historic indoor building.','Outside catering is allowed.'],
+  cons:['200 guests is the maximum.',`A reception costs $5,000–5,900 (${L('Eventective',EV+'exeter-ca/merryman-station-727123.html')}).`,'Nearly two hours away.',`A July bride reported “absolutely no airflow” upstairs at about 100°F and a difficult owner (${L('WeddingWire','https://www.weddingwire.com/biz/merryman-station/80309c272b58c66d.html')}, November 2023).`],
+  terms:[],
   photos:[
    ['merryman-outside','Outside. Venue photo from its '+L('Eventective listing',EV+'exeter-ca/merryman-station-727123.html')+'.','Wooden packing-house building with decks'],
    ['merryman-hall','Inside the hall. Venue photo from the same listing.','Timber hall with long farm tables'],
    ['merryman-brick','Photo posted to the venue’s Yelp page, via '+L('MapQuest',MQ+'merryman-station-377307683')+'; who took it is not verified.','Farm tables beside a brick wall']]},
 
- {id:'cl', name:'C&L Ranch', fit:'out', town:'Porterville', drive:90,
+ {id:'cl', name:'C&L Ranch', town:'Porterville', drive:90,
   price:()=>'$3,000–3,500', cost:()=>[3000,3500], cap:'200', capN:200, ac:'No, outdoor', food:'Yes',
-  sum:`Outdoor only: a concrete slab and lawn, with just the bridal suite indoors (${L('Eventective',EV+'porterville-ca/c-l-ranch-743893.html')}). In its favor: $3,000–3,500 including tables and chairs for 200, and outside catering allowed.`,
-  short:'Outdoor only',
+  sum:'An outdoor ranch venue in Porterville.',
+  pros:[`$3,000–3,500 including tables and chairs for 200 (${L('Eventective',EV+'porterville-ca/c-l-ranch-743893.html')}).`,'Outside catering is allowed.'],
+  cons:['Outdoor only: a concrete slab and lawn, with just the bridal suite indoors.','Outside Tehachapi, in Porterville.'],
+  terms:[],
   photos:[['cl-ranch','The outdoor event area. Venue photo from its '+L('Eventective listing',EV+'porterville-ca/c-l-ranch-743893.html')+'.','Patio with string lights at dusk']]},
 
- {id:'dorner', name:'Dorner Family Vineyard', fit:'out', town:'Tehachapi', drive:0,
+ {id:'dorner', name:'Dorner Family Vineyard', town:'Tehachapi', drive:0,
   price:()=>'Package brochure', cost:()=>null, cap:'150 maximum', capN:150, ac:'No, outdoor', food:'Yes, licensed and insured',
-  sum:'Too small and outdoor only. Its coordinator, Oak & Vine Weddings, confirmed by email on October 21, 2026: maximum 150 guests, no indoor or covered reception space, and a no-cancellation policy. In its favor: local, and licensed and insured outside caterers are allowed.',
-  short:'Too small and outdoor only',
+  sum:'A Tehachapi vineyard with a barn and an outdoor ceremony area. Its coordinator, Oak & Vine Weddings, confirmed the details by email on October 21, 2026.',
+  pros:['Local.','Licensed and insured outside caterers are allowed.'],
+  cons:['Maximum 150 guests.','No indoor or covered reception space.','No-cancellation policy.','Pricing comes as a package brochure, not a published rate.'],
+  terms:[],
   photos:[['dorner-barn','The barn and outdoor ceremony area. Venue photo from '+L('Oak & Vine Weddings','https://www.oakandvinewedding.com/')+'.','Weathered barn with benches in front']]},
 
- {id:'paradise', name:'Paradise Palace Hall', fit:'out', town:'Bakersfield', drive:45,
+ {id:'paradise', name:'Paradise Palace Hall', town:'Bakersfield', drive:45, away:'about 45 min away',
   price:()=>'From $4,500 with catering', cost:()=>null, cap:'150–1,500', capN:150, ac:'Indoor; A/C not confirmed', food:'Not found',
-  sum:`Priced from $4,500 as an all-inclusive package with catering (${L('Zola','https://www.zola.com/wedding-vendors/wedding-venues/paradise-palace-hall')}), which conflicts with bringing a food truck. Its Peerspace listing shows as unavailable for booking and it has no website.`,
-  short:'Catering is bundled in',
+  sum:'A Bakersfield hall sold as an all-inclusive package.',
+  pros:[`Priced from $4,500 including catering (${L('Zola','https://www.zola.com/wedding-vendors/wedding-venues/paradise-palace-hall')}).`,'Indoor hall.'],
+  cons:['Catering is part of the package, which conflicts with bringing a food truck.','Its Peerspace listing shows as unavailable for booking and it has no website.','Air conditioning was not confirmed.'],
+  terms:[],
   photos:[['paradise-hall','Inside the hall. Venue photo from its '+L('Zola listing','https://www.zola.com/wedding-vendors/wedding-venues/paradise-palace-hall')+'.','Hall with draped ceiling and chandelier']]},
 
- {id:'vets', name:'Tehachapi Veterans Hall', fit:'out', town:'Tehachapi', drive:0,
+ {id:'vets', name:'Tehachapi Veterans Hall', town:'Tehachapi', drive:0,
   price:()=>'About $50 per hour', cost:()=>null, cap:'155', capN:155, ac:'Indoor', food:'Not found',
-  sum:`The cheapest hall, at about $50 per hour through ${L('Kern County building rentals','https://www.kerncounty.com/government/parks/facilities/building-rentals')}, but it seats only 155 for a banquet.`,
-  short:'Seats only 155', photos:[]}
+  sum:'A county hall in Tehachapi, rented by the hour.',
+  pros:[`About $50 per hour through ${L('Kern County building rentals','https://www.kerncounty.com/government/parks/facilities/building-rentals')}.`,'Local and indoors.'],
+  cons:['Seats only 155 for a banquet.','No outside-catering policy was found.'],
+  terms:[], photos:[]}
 ];
 
 const FOODS = [
@@ -578,7 +584,8 @@ const CALLS = [
 
 /* ---------- saved state ---------- */
 const KEY = 'wedding-venues-v1';
-const fresh = () => ({day:'sat', guests:200, venue:'mirabelle', food:'innout', trip:false, fit:'all', town:'all', sort:'fit', pick:{}, vnote:{}, done:{}, call:{}, cnote:{}, open:{}});
+const HAD_SAVED = (()=>{ try { return !!localStorage.getItem(KEY); } catch(e){ return false; } })();
+const fresh = () => ({day:'sat', guests:200, venue:'mirabelle', food:'innout', trip:false, me:'bj', ranks:{bj:[],sarah:[]}, rt:{}, sort:'mine', vnote:{}, done:{}, call:{}, cnote:{}, open:{}});
 let S = fresh();
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
@@ -610,39 +617,56 @@ $('days').addEventListener('click', e => {
   S.day = b.dataset.day; save(); renderAll();
 });
 
-/* ---------- venues ---------- */
-const FITS = [['all','All 11'],['in','Still in the running'],['picked','Our picks'],['out','Ruled out']];
-const TOWNS = [['all','Any town'],['Tehachapi','Tehachapi'],['Bakersfield','Bakersfield']];
-function chips(el, list, cur, key){
-  el.innerHTML = list.map(([v,t]) => `<button class="chip" data-${key}="${v}" aria-pressed="${cur===v}">${t}</button>`).join('');
+/* ---------- venues and ranking ---------- */
+const IDS = VENUES.slice().sort((a,b) => a.name.localeCompare(b.name)).map(v => v.id); /* A to Z until someone ranks */
+const hasRanked = p => (S.ranks[p]||[]).length > 0;
+const fullOrder = p => { const r = (S.ranks[p]||[]).filter(id => IDS.includes(id)); return r.concat(IDS.filter(id => !r.includes(id))); };
+const rankOf = (p,id) => hasRanked(p) ? fullOrder(p).indexOf(id)+1 : 0;
+function combined(){
+  const ps = Object.keys(PEOPLE).filter(hasRanked);
+  if(!ps.length) return IDS.slice();
+  const avg = id => ps.reduce((n,p) => n + rankOf(p,id), 0) / ps.length;
+  return IDS.slice().sort((a,b) => avg(a)-avg(b) || IDS.indexOf(a)-IDS.indexOf(b));
 }
-$('fitChips').addEventListener('click', e => { const b=e.target.closest('.chip'); if(!b) return; S.fit=b.dataset.fit; save(); renderVenues(); });
-$('townChips').addEventListener('click', e => { const b=e.target.closest('.chip'); if(!b) return; S.town=b.dataset.town; save(); renderVenues(); });
+function move(id, how){
+  const o = fullOrder(S.me), i = o.indexOf(id);
+  const j = how==='top' ? 0 : i + (how==='up' ? -1 : 1);
+  if(j < 0 || j >= o.length || j === i) return;
+  o.splice(i,1); o.splice(j,0,id);
+  S.ranks[S.me] = o; S.rt[S.me] = Date.now(); save();
+}
+$('who').addEventListener('click', e => { const b=e.target.closest('.chip'); if(!b) return; S.me=b.dataset.who; save(); renderVenues(); renderCalls(); });
 $('sort').addEventListener('change', e => { S.sort=e.target.value; save(); renderVenues(); });
 
-function venueHTML(v){
-  const out = v.fit==='out', open = !!S.open[v.id], d = S.day;
+function venueHTML(v, n, total){
+  const open = !!S.open[v.id], d = S.day, mine = S.sort==='mine';
   const warn = v.warn ? v.warn(d) : '';
-  const thumb = !out ? `<img class="vthumb" src="img/${v.photos[0][0]}.jpg" alt="" loading="lazy">` : '';
+  const thumb = v.photos.length ? `<img class="vthumb" src="img/${v.photos[0][0]}.jpg" alt="" loading="lazy">` : `<span class="vthumb"></span>`;
+  const theirs = Object.keys(PEOPLE).filter(hasRanked).map(p => `<span class="tag who-${p}">${PEOPLE[p]} #${rankOf(p,v.id)}</span>`).join('');
+  const rank = `<div class="rank">
+      <span class="pos" aria-hidden="true">${n}</span>
+      ${mine ? `<button class="mv" data-move="up" data-id="${v.id}" ${n===1?'disabled':''} aria-label="Move ${esc(v.name)} up, now number ${n}">▲</button>
+      <button class="mv" data-move="down" data-id="${v.id}" ${n===total?'disabled':''} aria-label="Move ${esc(v.name)} down, now number ${n}">▼</button>` : ''}
+    </div>`;
   const head = `
     <button class="vhead" aria-expanded="${open}" aria-controls="b-${v.id}" data-toggle="${v.id}">
       ${thumb}
       <span>
-        <span class="vname">${v.name}<span class="tag ${v.fit}">${FIT[v.fit]}</span>${S.pick[v.id]?'<span class="tag mine">Our pick</span>':''}</span>
+        <span class="vname">${v.name}${theirs}</span>
         <span class="vmeta">
-          <span><b>${v.price(d)}</b></span><span>${v.town}${v.drive?`, about ${v.drive>=90?(v.drive===115?'2 hours':'1½ hours'):v.drive+' min'} away`:''}</span><span>Seats ${v.cap.toLowerCase()}</span>${out?`<span>${v.short}</span>`:''}
+          <span><b>${v.price(d)}</b></span><span>${v.town}${v.away?', '+v.away:''}</span><span>Seats ${v.cap.toLowerCase()}</span>
         </span>
       </span>
       <span class="chev" aria-hidden="true">+</span>
     </button>`;
-  if(!open) return `<article class="venue is-${v.fit}" id="v-${v.id}">${head}</article>`;
+  if(!open) return `<article class="venue" id="v-${v.id}">${rank}${head}</article>`;
   const photos = v.photos.length ? `<div class="photos">${v.photos.map((p,i)=>`<button data-photo="${v.id}:${i}" aria-label="Enlarge photo: ${esc(p[2])}"><img src="img/${p[0]}.jpg" alt="${esc(p[2])}" loading="lazy"></button>`).join('')}</div>` : '';
-  const pc = v.pros ? `<div class="pc">
+  const pc = `<div class="pc">
       <div class="pros"><h4>For it</h4><ul>${v.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div>
       <div class="cons"><h4>Against it</h4><ul>${v.cons.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-    </div>` : '';
-  const terms = v.terms && v.terms.length ? `<div class="terms">${v.terms.map(t=>`<p>${t}</p>`).join('')}</div>` : '';
-  return `<article class="venue is-${v.fit}" id="v-${v.id}">${head}
+    </div>`;
+  const terms = v.terms.length ? `<div class="terms">${v.terms.map(t=>`<p>${t}</p>`).join('')}</div>` : '';
+  return `<article class="venue" id="v-${v.id}">${rank}${head}
     <div class="vbody" id="b-${v.id}">
       ${warn?`<p class="warn">${warn}</p>`:''}
       <p style="margin-top:1rem;max-width:46rem">${v.sum}</p>
@@ -654,31 +678,44 @@ function venueHTML(v){
       </dl>
       ${photos}${pc}${terms}
       <div class="own">
-        <button class="btn" data-pick="${v.id}" aria-pressed="${!!S.pick[v.id]}">${S.pick[v.id]?'Our pick':'Mark as our pick'}</button>
-        <textarea data-vnote="${v.id}" aria-label="Your notes on ${esc(v.name)}" placeholder="Your notes: what they said on the phone, how the tour felt">${esc(S.vnote[v.id]||'')}</textarea>
+        ${mine && n>1 ? `<button class="btn" data-move="top" data-id="${v.id}">Make this ${PEOPLE[S.me]}’s number 1</button>` : '<span></span>'}
+        <textarea data-vnote="${v.id}" aria-label="Your notes on ${esc(v.name)}" placeholder="Notes: what they said on the phone, how the tour felt">${esc(S.vnote[v.id]||'')}</textarea>
       </div>
     </div></article>`;
 }
 function renderVenues(){
-  chips($('fitChips'), FITS, S.fit, 'fit');
-  chips($('townChips'), TOWNS, S.town, 'town');
-  $('sort').value = S.sort;
-  let list = VENUES.filter(v =>
-    (S.fit==='all' || (S.fit==='in' && v.fit!=='out') || (S.fit==='out' && v.fit==='out') || (S.fit==='picked' && S.pick[v.id])) &&
-    (S.town==='all' || v.town===S.town));
-  const byFit = (a,b) => FIT_ORDER[a.fit]-FIT_ORDER[b.fit];
+  if(!PEOPLE[S.me]) S.me = 'bj';
+  $('who').innerHTML = Object.keys(PEOPLE).map(p => `<button class="chip" data-who="${p}" aria-pressed="${S.me===p}">${PEOPLE[p]}</button>`).join('');
   const low = v => { const c=v.cost(S.day); return c?c[0]:Infinity; };
-  const sorts = {fit:byFit, price:(a,b)=>low(a)-low(b), cap:(a,b)=>b.capN-a.capN, drive:(a,b)=>a.drive-b.drive||byFit(a,b)};
-  list = list.slice().sort(sorts[S.sort]||byFit);
-  $('vcount').textContent = list.length===VENUES.length ? '' : `Showing ${list.length} of ${VENUES.length} venues.`;
-  $('vlist').innerHTML = list.length ? list.map(venueHTML).join('')
-    : `<p class="empty">${S.fit==='picked' ? 'No picks yet. Open a venue and choose “Mark as our pick”.' : 'No venues match. Try “Any town” or “All 11”.'}</p>`;
+  const by = id => VENUES.find(v => v.id===id);
+  const orders = {
+    mine: () => fullOrder(S.me).map(by),
+    both: () => combined().map(by),
+    price: () => VENUES.slice().sort((a,b)=>low(a)-low(b)),
+    cap: () => VENUES.slice().sort((a,b)=>b.capN-a.capN),
+    drive: () => VENUES.slice().sort((a,b)=>a.drive-b.drive)
+  };
+  if(!orders[S.sort]) S.sort = 'mine';
+  $('sort').innerHTML = [['mine',`${PEOPLE[S.me]}’s ranking`],['both','Both rankings combined'],['price','Lowest price'],['cap','Most seats'],['drive','Closest to Tehachapi']]
+    .map(([v,t]) => `<option value="${v}">${t}</option>`).join('');
+  $('sort').value = S.sort;
+  const me = PEOPLE[S.me], o = other(S.me);
+  let msg = '';
+  if(S.sort==='mine') msg = hasRanked(S.me) ? `This is ${me}’s order. Use the arrows to change it.` : `${me} hasn’t ranked yet. Use the arrows to move venues up and down.`;
+  else if(S.sort==='both') msg = hasRanked('bj') && hasRanked('sarah') ? 'Ordered by the average of both rankings.' : !hasRanked('bj') && !hasRanked('sarah') ? 'Nobody has ranked yet.' : `Only ${hasRanked('bj')?'BJ':'Sarah'} has ranked so far, so this is that order.`;
+  else msg = `To change a ranking, sort by ${me}’s ranking.`;
+  if(S.sort!=='both' && !hasRanked(o) && hasRanked(S.me)) msg += ` ${PEOPLE[o]}’s ranking isn’t on this device yet; it arrives when ${PEOPLE[o]} sends a link.`;
+  $('vcount').textContent = msg;
+  const list = orders[S.sort]();
+  $('vlist').innerHTML = list.map((v,i) => venueHTML(v, i+1, list.length)).join('');
 }
 $('vlist').addEventListener('click', e => {
   const ph = e.target.closest('[data-photo]');
   if(ph){ const [id,i] = ph.dataset.photo.split(':'); openPhoto(id, +i); return; }
-  const pk = e.target.closest('[data-pick]');
-  if(pk){ const id=pk.dataset.pick; S.pick[id] ? delete S.pick[id] : S.pick[id]=1; save(); renderVenues(); document.querySelector(`[data-pick="${id}"]`)?.focus(); return; }
+  const mv = e.target.closest('[data-move]');
+  if(mv){ const id=mv.dataset.id, how=mv.dataset.move; move(id, how); renderVenues();
+    const again = document.querySelector(`[data-move="${how}"][data-id="${id}"]:not([disabled])`) || document.querySelector(`[data-toggle="${id}"]`);
+    again?.focus(); return; }
   const t = e.target.closest('[data-toggle]');
   if(t){ const id=t.dataset.toggle; S.open[id] ? delete S.open[id] : S.open[id]=1; save(); renderVenues(); document.querySelector(`[data-toggle="${id}"]`)?.focus(); }
 });
@@ -707,9 +744,7 @@ $('lb').addEventListener('keydown', e => { if(e.key==='ArrowLeft') step(-1); if(
 function renderBudget(){
   const priced = VENUES.filter(v => v.cost(S.day));
   const opt = v => `<option value="${v.id}">${v.name} (${range(...v.cost(S.day))})</option>`;
-  $('bVenue').innerHTML =
-    `<optgroup label="Still in the running">${priced.filter(v=>v.fit!=='out').map(opt).join('')}</optgroup>` +
-    `<optgroup label="Ruled out">${priced.filter(v=>v.fit==='out').map(opt).join('')}</optgroup>`;
+  $('bVenue').innerHTML = priced.map(opt).join('');
   if(!priced.some(v=>v.id===S.venue)) S.venue = 'mirabelle';
   $('bVenue').value = S.venue;
   $('bFood').innerHTML = FOODS.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
@@ -822,24 +857,32 @@ const pack = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(
 const unpack = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
 $('share').addEventListener('click', async () => {
   const url = location.origin + location.pathname + '#s=' + pack(S);
-  try { await navigator.clipboard.writeText(url); say('Link copied. Open it on the other device.'); }
+  try { await navigator.clipboard.writeText(url); say(`Link copied. Send it to ${PEOPLE[other(S.me)]}.`); }
   catch(e){ location.hash = 's=' + pack(S); say('Copying was blocked. The link is now in the address bar; copy it from there.'); }
 });
 let armed = false;
 $('reset').addEventListener('click', () => {
-  if(!armed){ armed = true; $('reset').textContent = 'Press again to clear picks, ticks and notes'; setTimeout(()=>{armed=false; $('reset').textContent='Clear everything saved here';}, 4000); return; }
+  if(!armed){ armed = true; $('reset').textContent = 'Press again to clear rankings, ticks and notes'; setTimeout(()=>{armed=false; $('reset').textContent='Clear everything saved here';}, 4000); return; }
   armed = false; S = fresh(); save(); $('reset').textContent = 'Clear everything saved here'; renderAll(); say('Cleared.');
 });
 let incoming = null;
 if(location.hash.startsWith('#s=')){
   try { incoming = unpack(location.hash.slice(3)); } catch(e){ incoming = null; }
   if(incoming && typeof incoming === 'object'){
-    if(localStorage.getItem(KEY)) $('banner').hidden = false;
-    else { S = Object.assign(fresh(), incoming); save(); history.replaceState(null,'',location.pathname); }
+    const got = [];
+    for(const p of Object.keys(PEOPLE)){
+      const theirs = (incoming.rt||{})[p] || 0;
+      if(Array.isArray((incoming.ranks||{})[p]) && incoming.ranks[p].length && theirs > (S.rt[p]||0)){
+        S.ranks[p] = incoming.ranks[p]; S.rt[p] = theirs; got.push(PEOPLE[p] + '’s ranking');
+      }
+    }
+    for(const k of ['done','call']) Object.assign(S[k], incoming[k]||{});
+    for(const k of ['vnote','cnote']) for(const id in (incoming[k]||{})) if(!S[k][id]) S[k][id] = incoming[k][id];
+    if(!HAD_SAVED){ if(PEOPLE[incoming.me]) S.me = other(incoming.me); if(incoming.day) S.day = incoming.day; }
+    save(); history.replaceState(null,'',location.pathname);
+    setTimeout(() => say(got.length ? `Loaded ${got.join(' and ')} from the link.` : 'Link opened. Nothing newer than what is already here.'), 0);
   }
 }
-$('loadShared').onclick = () => { S = Object.assign(fresh(), incoming); save(); $('banner').hidden = true; history.replaceState(null,'',location.pathname); renderAll(); };
-$('skipShared').onclick = () => { $('banner').hidden = true; history.replaceState(null,'',location.pathname); };
 
 function renderAll(){ renderDays(); renderVenues(); renderBudget(); renderTimeline(); renderCalls(); }
 renderAll();
