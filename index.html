@@ -197,6 +197,24 @@ th{font-weight:600;color:var(--soft);font-size:.875rem}
 tr:last-child td{border-bottom:0}
 .plain{margin:1.25rem 0 0;padding-left:1.2rem;max-width:46rem;display:grid;gap:.4rem;font-size:.9375rem}
 
+.caters{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.cater{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(9rem,13rem);gap:.2rem .9rem;align-items:start}
+.cater.on{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
+.star{appearance:none;border:0;background:none;cursor:pointer;font-size:1.5rem;line-height:1;color:var(--gold);width:2.25rem;height:2.25rem;border-radius:8px}
+.star:hover{background:var(--gold-tint)}
+.cn{font-weight:600;font-size:1.0625rem}
+.cn a{color:var(--ink)}
+.cf{font-size:.9375rem}
+.cw,.cp{font-size:.875rem;color:var(--soft);margin-top:.15rem}
+.sec{color:var(--alert)}
+.ce{display:grid;gap:.1rem;justify-items:end;text-align:right}
+.ce b{font-weight:600}
+.ce span{font-size:.8125rem;color:var(--soft)}
+.ce .btn{text-decoration:none;color:var(--ink);margin-top:.4rem;font-size:.875rem;padding:.35rem .7rem;white-space:nowrap}
+.ce .btn:hover{color:#fff}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:2rem}
+.twocol h3{font-size:1.15rem}
+.twocol .plain{margin-top:.6rem}
 /* calls */
 .progress{margin-top:1.25rem;font-weight:600}
 .pbar{height:.5rem;background:var(--stone-tint);border-radius:99px;margin-top:.4rem;max-width:24rem;overflow:hidden}
@@ -239,7 +257,9 @@ dialog figcaption a{color:#CFE3D9}
   .day .fx{font-size:.8125rem}
   .vhead{grid-template-columns:4.75rem 1fr auto;gap:.7rem}
   .vthumb{width:4.75rem;height:4.75rem}
-  .pc,.budget,.own{grid-template-columns:1fr}
+  .pc,.budget,.own,.twocol{grid-template-columns:1fr}
+  .cater{grid-template-columns:auto minmax(0,1fr)}
+  .ce{grid-column:2;justify-items:start;text-align:left}
   .tl-row{grid-template-columns:1fr;gap:0;padding:.35rem 0;border-top:1px solid var(--stone-tint)}
   .track{height:1.6rem}.span{top:.3rem}.dot{top:.2rem}
   .tl .tl-over{display:none}
@@ -339,22 +359,39 @@ dialog figcaption a{color:#CFE3D9}
 <section id="catering">
   <div class="wrap">
     <h2>Catering</h2>
-    <p class="lede">The In-N-Out Cookout Truck is the first choice, but Kern County is not in its published service area, so it needs confirming before anything else is planned around it.</p>
-    <table>
-      <thead><tr><th>Option</th><th>Cost for 200</th><th>Serves Tehachapi</th><th>Notes</th></tr></thead>
-      <tbody>
-        <tr><td><a href="https://www.in-n-out.com/cookout" target="_blank" rel="noopener">In-N-Out Cookout Truck</a></td><td data-l="Cost for 200">About $3,500–4,500</td><td data-l="Serves Tehachapi">Not in the published area</td><td data-l="Notes">$3,250 + tax minimum for 177 meals; 1.5 hours of service; burgers, chips and drinks only</td></tr>
-        <tr><td><a href="https://www.habitburger.com/catering-truck/catering-faq/" target="_blank" rel="noopener">Habit Burger catering truck</a></td><td data-l="Cost for 200">From $1,900 + tax minimum</td><td data-l="Serves Tehachapi">Unconfirmed; Habit has Bakersfield stores</td><td data-l="Notes">Minimum varies by county</td></tr>
-        <tr><td><a href="https://roaminghunger.com/bakersfield-ca/food-truck-catering/" target="_blank" rel="noopener">Bakersfield food trucks via Roaming Hunger</a></td><td data-l="Cost for 200">$3,000–5,000</td><td data-l="Serves Tehachapi">Likely</td><td data-l="Notes">$15–25 per person; burger, BBQ and pizza trucks</td></tr>
-      </tbody>
-    </table>
-    <ul class="plain">
-      <li>In-N-Out’s listed areas are Los Angeles and Orange counties and parts of Riverside, San Bernardino, San Diego and Ventura. A <a href="https://www.catercow.com/catering-guides/in-n-out" target="_blank" rel="noopener">catering guide</a> says events outside them are not served.</li>
-      <li>In-N-Out books by phone at <a href="tel:+18887007774">(888) 700-7774</a>, first come, first served, up to a year ahead, so early June 2027 is already bookable.</li>
-      <li>A trip charge of $500–800 is reported on top of the minimum.</li>
-      <li>The Dorner coordinator said she has never had a couple successfully book the In-N-Out truck.</li>
-      <li>The customer arranges permits and parking for any truck, and no venue publishes a food-truck policy.</li>
-    </ul>
+    <p class="lede">The In-N-Out Cookout Truck is the first choice, but Kern County is not in its published service area. Here are the other options found, from taco carts to tri-tip. Star the ones worth a call; stars are shared between you.</p>
+    <div class="controls">
+      <div class="chips" role="group" aria-label="Kind of food" id="cCats"></div>
+      <div class="chips" role="group" aria-label="Narrow down" id="cFlags"></div>
+      <label class="field">Order by
+        <select id="cSort"><option value="group">Kind of food</option><option value="low">Lowest estimate</option><option value="az">A to Z</option></select>
+      </label>
+    </div>
+    <p class="count" id="cCount" aria-live="polite"></p>
+    <ul class="caters" id="cList"></ul>
+    <p class="note" style="max-width:46rem">Estimates are simple arithmetic from whatever price was found, before tax, tip and travel. Few local caterers publish prices, and Yelp, The Knot and ezCater could not be read directly, so anything marked second-hand came from a search result or directory and needs checking. Options with a price can also be chosen in the budget calculator above.</p>
+    <div class="twocol">
+      <div>
+        <h3>About the In-N-Out truck</h3>
+        <ul class="plain">
+          <li>Its listed areas are Los Angeles and Orange counties and parts of Riverside, San Bernardino, San Diego and Ventura. A <a href="https://www.catercow.com/catering-guides/in-n-out" target="_blank" rel="noopener">catering guide</a> says events outside them are not served.</li>
+          <li>It books by phone at <a href="tel:+18887007774">(888) 700-7774</a>, first come, first served, up to a year ahead, so early June 2027 is already bookable.</li>
+          <li>The Dorner coordinator said she has never had a couple successfully book it.</li>
+          <li>You arrange permits and parking for any truck, and no venue publishes a food-truck policy.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What a drop-off buffet needs that a truck does not</h3>
+        <ul class="plain">
+          <li>Chafing dishes to keep food hot: $35 each at <a href="https://wlrents.com/product/chafing-dish-majestic-round/" target="_blank" rel="noopener">Walker-Lewis Rents</a> in Bakersfield, so about $280–350 for two buffet lines.</li>
+          <li>People to set up, refill, bus and clear. General rates are $20–30 an hour per server; four people for five hours is about $500.</li>
+          <li>Plates and cutlery, unless included: Jake’s adds $1 a head, Caesar’s $0.50, Chipotle includes them.</li>
+          <li>Food picked up in Bakersfield rides about 45 minutes up Highway 58, so it needs insulated carriers, and cold trays need ice in June.</li>
+          <li>Delivery to Tehachapi is not confirmed for any Bakersfield caterer; ask each about a mileage fee.</li>
+          <li>Sunday June 6 rules out Chick-fil-A and needs asking at Jake’s, which lists Tuesday to Saturday.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -881,6 +918,67 @@ const MORE = {
 };
 VENUES.forEach(v => Object.assign(v, MORE[v.id] || {}));
 
+/* ---------- catering options, researched December 22, 2026 ---------- */
+const RH = 'https://roaminghunger.com/';
+const CATS = [['truck','Food trucks'],['taco','Tacos'],['bbq','BBQ and tri-tip'],['pizza','Pizza'],['kitchen','Caterers and restaurants'],['tray','Chains and trays'],['extra','Dessert and drinks']];
+// est = rough cost for 200 guests [low, high]; second:true = figure seen only on a third-party site or search result
+const CATER = [
+ {id:'innout', cat:'truck', n:'In-N-Out Cookout Truck', food:'Burgers, chips and drinks', where:'Southern California. Kern County is not in its published service area.', price:'$3,250 + tax minimum for 177 meals, 1.5 hours of service. A $500–800 trip charge is reported.', est:[3500,4500], tel:'8887007774', web:'https://www.in-n-out.com/cookout'},
+ {id:'habit', cat:'truck', n:'Habit Burger catering truck', food:'Charburgers', where:'Habit has Bakersfield stores; truck coverage of Kern County is unconfirmed.', price:'From $1,900 + tax minimum; the minimum varies by county.', est:[1900,null], web:'https://www.habitburger.com/catering-truck/catering-faq/'},
+ {id:'roaming', cat:'truck', n:'Roaming Hunger marketplace', food:'Burger, BBQ, pizza and other Bakersfield trucks', where:'Bakersfield trucks; most charge a travel fee.', price:'$15–25 per person; one request goes to many trucks.', est:[3000,5000], web:RH+'bakersfield-ca/food-truck-catering/'},
+ {id:'crusader', cat:'truck', n:'Crusader Brewing food truck', food:'Handmade burgers and street tacos', where:'Bakersfield. Tehachapi not mentioned.', price:'Not published. Weddings are listed; send date, headcount and place for a menu and quote.', tel:'6618596040', web:'https://crusaderbrewing.com/food/food-truck'},
+ {id:'chicken', cat:'truck', n:'Project: Chicken', food:'Nashville-style hot chicken sandwiches, tenders, fries', where:'Bakersfield truck; Tehachapi unconfirmed.', price:'Not published; booked through Roaming Hunger, travel fee possible.', web:RH+'project-chicken/'},
+ {id:'wiener', cat:'truck', n:'Wienerschnitzel Wiener Wagon', food:'Chili dogs, corn dogs, fries; soft serve $3 a cup', where:'“Southern California events only”, with extra charges beyond 20 miles from Burbank. Kern County unconfirmed.', price:'$1,600 + tax for 150–249 people ($550 deposit). Unclear whether that is flat or a minimum against $10 combos.', est:[1600,2000], flat:true, tel:'8189534283', web:'https://www.wienerschnitzel.com/locations/wiener-wagon/'},
+
+ {id:'tacojoes', cat:'taco', n:'Taco Joe’s', food:'Street-taco station set up at the venue', where:'Bakersfield. Its site names Tehachapi in its service area.', price:'Per person plus travel and time; no figure on the page. A search result showed $10–20 per person. Handles 25–300 guests; book two weeks ahead.', est:[2000,4000], second:true, tel:'6614048830', web:'https://www.tacojoesbakersfield.com/book-catering'},
+ {id:'chewi', cat:'taco', local:true, n:'Tacos Chewi', food:'Tacos, burritos, esquites, churro sundaes', where:'Food trailer listed as Tehachapi and Bakersfield; worked events of 90 to 300-plus in 2026.', price:'Not published; booked through Roaming Hunger.', web:RH+'tacos-chewi/'},
+ {id:'eltacoman', cat:'taco', n:'El Taco Man', food:'Taquiza-style tacos: asada, al pastor', where:'Bakersfield; Tehachapi unconfirmed.', price:'Not published; quotes by Instagram message, 50-person minimum.', web:'https://www.instagram.com/el_taco_man_bakersfield/'},
+ {id:'topdawg', cat:'taco', n:'El Topdawg Tacos', food:'Taco catering', where:'Bakersfield; Tehachapi unconfirmed.', price:'Not published. Yelp 5.0 from 25 reviews.', second:true, tel:'6618620149', web:'https://www.yelp.com/biz/el-topdawg-tacos-bakersfield'},
+ {id:'torres', cat:'taco', n:'Torres Catering taco truck', food:'Tacos, burritos, quesadillas, nachos', where:'Bakersfield and surrounding Kern County, since 1994.', price:'Not published; “packages for groups of all sizes”.', tel:'6614724923', web:'https://torrestacobakersfield.com/food-truck-catering-bakersfield'},
+ {id:'tacostreet', cat:'taco', n:'Taco Street Catering', food:'Tacos, enchiladas, aguas frescas', where:'Bakersfield.', price:'A directory estimates $10–25 per person; Google 5.0 from 56 reviews. No phone or site found.', est:[2000,5000], second:true, web:'https://cityvetted.com/best/best-caterers-bakersfield'},
+ {id:'fresco', cat:'taco', n:'Fresco Mexican Grill', food:'Build-your-own taco bar, delivered', where:'1431 California Ave, Bakersfield; delivery to Tehachapi unconfirmed.', price:'$15.95 per person, 10-person minimum (ezCater).', est:[3190,3190], second:true},
+
+ {id:'redhouse', cat:'bbq', local:true, n:'Red House BBQ', food:'Smoked tri-tip and BBQ; has done whole pigs and taco bars', where:'426 E Tehachapi Blvd, Tehachapi. A local article describes a fully mobile catering side that has done weddings.', price:'Not published. Restaurant plates run about $21.', tel:'6618220772', web:'https://www.yelp.com/biz/red-house-bbq-tehachapi'},
+ {id:'jakes', cat:'bbq', n:'Jake’s Original Tex-Mex Cafe', food:'Pit beef and garlic chicken: taco-salad bar or two-meat plate with two sides', where:'1710 Oak St, Bakersfield. “Delivered at no extra cost”, area not stated. Open Tuesday to Saturday.', price:'$18 per person, $19 with utensils; delivered and set up, no servers.', est:[3600,3800], tel:'6613226380', web:'https://www.jakestexmex.com/catering'},
+ {id:'hungry', cat:'bbq', n:'Hungry Hunter Steakhouse', food:'Santa Maria-style BBQ buffet, cooked on site or delivered', where:'3580 Rosedale Hwy, Bakersfield.', price:'$19.99 a plate for chicken, $28.49 half-and-half, $28.99 tri-tip, with salad, beans, garlic bread and cookies. Servers, delivery and tax are extra.', est:[3998,5798], tel:'6613280580', web:'https://hungryhuntersteakhouse.com/catering.html'},
+ {id:'pitstop', cat:'bbq', n:'The Pit Stop BBQ', food:'BBQ buffet from a self-contained cooking rig', where:'Acton, about an hour from Tehachapi; service area not stated.', price:'About $27 per person full service: delivery, setup, servers, cleanup, cake cutting. Drop-off costs less. One reviewer had 200 guests.', est:[5400,5400], tel:'6612692866', web:'https://www.weddingwire.com/biz/the-pit-stop-bbq-llc-acton/c9f9f2a7ead8c5c6.html'},
+ {id:'mikes', cat:'bbq', n:'Mike’s Smoke and Grill Station', food:'Brisket, ribs and tri-tip from a BBQ truck', where:'9701 Rosedale Hwy, Bakersfield; does weddings.', price:'No catering prices. The restaurant’s one-meat plate is $24, so roughly $4,800 at menu price.', est:[4800,4800], tel:'6618093259', web:'https://mikessmokeandgrill.com/'},
+ {id:'grills', cat:'bbq', n:'Grills Gone Wild Catering', food:'Mesquite tri-tip, deep pit, brisket, sliders, burgers', where:'Bakersfield trailer; says it goes anywhere in central and southern California.', price:'Not published; booked through Roaming Hunger, travel fee possible.', web:RH+'grills-gone-wild-catering/'},
+ {id:'martins', cat:'bbq', n:'Martin’s Meats & Catering', food:'Deep-pit beef, tri-tip, chicken', where:'801 21st St, Bakersfield; says it serves greater Kern County and has done hundreds of weddings.', price:'Not published; free quote. Four service levels, from full plate service to drop-off. Google 4.4 from 180.', web:'https://sites.google.com/site/martinsmeatsdelicatering/catering'},
+ {id:'saltys', cat:'bbq', n:'Salty’s BBQ & Catering', food:'Oak-grilled tri-tip and chicken', where:'Two Bakersfield restaurants; describes itself as a full-service caterer.', price:'Not published; quote request online.', second:true, web:'https://venues.tripleseat.com/venues/bakersfield/salty-s-bbq-catering'},
+ {id:'coconut', cat:'bbq', n:'Coconut Joe’s', food:'Grilled chicken and tri-tip meals with mashed potatoes and Hawaiian rolls', where:'4158 California Ave, Bakersfield; catering for over 30 years, delivers orders for 20 or more.', price:'Not published in text; a printable menu is on its page.', tel:'6618201353', web:'https://coconutjoes.com/coconut-joes-catering'},
+ {id:'socal', cat:'bbq', n:'So Cal Grilling Co', food:'Tri-tip plates with potato salad and garlic bread', where:'8020 District Blvd, Bakersfield; delivery to Tehachapi unconfirmed.', price:'$245.70 per pack of 10 plates, about $24.57 each (ezCater).', est:[4914,4914], second:true, web:'https://www.ezcater.com/catering/so-cal-grilling-co-3'},
+
+ {id:'zepedas', cat:'pizza', n:'Zepedas Stone Fire Pizza', food:'Stone-fired pizza truck', where:'Bakersfield. Recent activity not confirmed.', price:'Not published. Yelp 4.4 from 29.', second:true, tel:'6612055717', web:'https://www.turnto23.com/lifestyle/kern-living/kern-living-zepedas-stone-fire-pizza'},
+ {id:'yayas', cat:'pizza', n:'Yaya’s Woodfired Pizza', food:'Mobile wood-fired pizza truck', where:'Lancaster; travel to Kern County unconfirmed.', price:'Not published; call or text.', second:true, tel:'4242939420', web:'https://www.instagram.com/yayas_woodfirepizza/'},
+ {id:'feather', cat:'pizza', n:'Feather Pizza Co', food:'Wood-fired pizza, private catering and weddings', where:'Lancaster; travel to Kern County unconfirmed.', price:'Not published. A directory shows 5.0 from 39 reviews.', web:'https://mobilepizzaovencatering.com/cities/lancaster-ca/'},
+ {id:'twobros', cat:'pizza', local:true, n:'Two Brothers From Italy', food:'Pizza by the pie, picked up', where:'Tehachapi. Round Table and Domino’s are also in town.', price:'18-inch cheese pizza $23.52, feeds 4–6; about 40–50 pies for 200.', est:[940,1180], second:true},
+
+ {id:'kelcys', cat:'kitchen', local:true, n:'Kelcy’s Restaurant', food:'Homestyle American; vegetarian and vegan options', where:'110 W Tehachapi Blvd, Tehachapi. Catering for 20 to 200 or more; its form lists weddings.', price:'Not published in text; two package images are on its catering page.', tel:'6618224207', web:'https://www.kelcysrestaurant.com/catering/'},
+ {id:'mill', cat:'kitchen', local:true, n:'Mill Street Kitchen (TehachaPie)', food:'Appetizers, full meals, salads and desserts; buffet or plated', where:'208 S Mill St, Tehachapi. Older articles say it supplies dishware, setup, cleanup and bussing, and has catered at Dorner Family Vineyard.', price:'Not published. Google 4.6 from 21. Confirm it still caters weddings.', tel:'6618277558', web:'https://restaurantguru.com/Mill-Street-Kitchen-Tehachapi'},
+ {id:'petra', cat:'kitchen', local:true, n:'Petra Mediterranean Restaurant', food:'Mediterranean', where:'200 S Green St, Tehachapi; a menu listing says catering is available.', price:'Not published.', second:true, tel:'6618221900'},
+ {id:'caesars', cat:'kitchen', n:'Caesar’s Italian Delicatessen', food:'Lasagna, penne alfredo or ravioli with salad, roll and dessert; chicken and pasta', where:'9500 Brimhall Rd, Bakersfield; listed for weddings on The Knot. Delivery to Tehachapi unconfirmed.', price:'$11 per person for pasta meals, $14.50 for chicken and pasta, plus $0.50 for plates and cutlery.', est:[2200,2900], tel:'6615887004', web:'https://orderfood.activemenus.com/order/restaurant/caesars-deli--menu/138762'},
+ {id:'flame', cat:'kitchen', n:'Flame & Skewers', food:'Kabobs, rice, salad, hummus and pita', where:'Five Bakersfield locations; drop-off. Delivery to Tehachapi unconfirmed.', price:'$15.99 per person package, meant for 25 or fewer, so 200 needs a custom quote. Built from trays it comes to about $2,400–3,400.', est:[2400,3400], tel:'6613251500', web:'https://flameandskewers.com/catering/'},
+ {id:'luigis', cat:'kitchen', n:'Luigi’s', food:'Pasta trays', where:'Bakersfield; pick-up only.', price:'Pasta tray for 20–25 is $99. Two pastas with salad and bread would run about $2,000–2,500.', est:[2000,2500], second:true, tel:'6613220926', web:'https://www.shopluigis.com/menu/catering/'},
+ {id:'nv', cat:'kitchen', n:'NV Catering', food:'Open-flame BBQ, Asian and Latin fusion, or Italian; buffet or plated', where:'Bakersfield; weddings listed.', price:'Wedding pricing not published. Google 4.7 from 129.', web:'http://nv-experience.com/nv-catering'},
+ {id:'lino', cat:'kitchen', n:'Chef Lino’s Grill & Catering', food:'Custom buffets to plated dinners, many cuisines', where:'Bakersfield; serves “Kern County and beyond”.', price:'Not published. Google 4.6 from 107.', tel:'6618858006', web:'https://www.cheflinocreates.com/chef-lino-catering'},
+
+ {id:'chipotle', cat:'tray', local:true, n:'Chipotle', food:'Build-your-own burrito and taco bar in pans', where:'340 Tucker Rd, Tehachapi.', price:'About $12.50–13.50 per person at national rates, including plates and utensils; guacamole and queso are extra, so real totals often reach $15–20 a head.', est:[2500,4000], second:true, tel:'6615181044', web:'https://locations.chipotle.com/ca/tehachapi/340-tucker-road'},
+ {id:'panda', cat:'tray', local:true, n:'Panda Express', food:'Entree, rice and noodle trays', where:'350 Tucker Rd, Tehachapi.', price:'A bundle for 26–30 people was $218–276 in other cities, so seven or eight bundles for 200.', est:[1526,2208], second:true, web:'https://www.pandaexpress.com/locations/ca/tehachapi/catering-3308'},
+ {id:'jersey', cat:'tray', local:true, n:'Jersey Mike’s', food:'Boxes of cold subs', where:'1121 W Valley Blvd, Tehachapi.', price:'A box of 12 pieces feeds about 10 and costs $75–93 at other stores. No heating needed.', est:[1500,1860], second:true},
+ {id:'olive', cat:'tray', n:'Olive Garden', food:'Pasta combinations with salad and breadsticks', where:'1701 New Stine Rd, Bakersfield; plan on pick-up.', price:'Combinations for about 10 run $145–217 at other locations.', est:[2900,4340], second:true},
+ {id:'chick', cat:'tray', n:'Chick-fil-A', food:'Nugget trays; sides extra', where:'9030 Rosedale Hwy, Bakersfield. Closed Sundays, so not possible on June 6.', price:'Nuggets alone for 200 come to about $1,230–1,475.', est:[1230,1475], second:true},
+ {id:'albertsons', cat:'tray', local:true, n:'Albertsons deli', food:'Meat and cheese, sliders, wings, fruit and veggie trays', where:'775 S Tucker Rd, Tehachapi. Walmart in town also takes platter orders.', price:'Not published. Useful for appetizers and sides.', tel:'6618237090', web:'https://local.albertsons.com/ca/tehachapi/775-s-tucker-rd/deli.html'},
+ {id:'costco', cat:'tray', n:'Costco', food:'Party platters', where:'Two Bakersfield warehouses; pick-up only.', price:'Platters run about $40–56 and feed 12–28 each, by national reports. Useful for sides.', second:true},
+
+ {id:'sourpup', cat:'extra', local:true, n:'Sour Pup Coffee Co.', food:'Mobile coffee cart', where:'Stallion Springs and Tehachapi; does weddings across Kern County.', price:'Event pricing not published.', tel:'6613009566', web:'https://www.sourpupcoffee.com/'},
+ {id:'hester', cat:'extra', n:'58 Hester Coffee', food:'Coffee cart', where:'Southern California; listed as serving Bakersfield.', price:'$5 per person, $200 minimum (Zola).', est:[1000,1000], second:true},
+ {id:'dirtsurf', cat:'extra', n:'Dirt Surf Coffee', food:'Mobile coffee bar: lattes, cold brew, tea, hot chocolate', where:'Bakersfield.', price:'Not published.', second:true, web:'https://www.theknot.com/marketplace/dirt-surf-coffee-bakersfield-ca-2093297'},
+ {id:'littlecart', cat:'extra', n:'Just A Little Cart', food:'Charcuterie cart and mini-pancake cart', where:'Bakersfield; serves Kern County and does weddings.', price:'Not published.', tel:'6613018695', web:'https://www.justalittlecart.com/'},
+ {id:'tipsee', cat:'extra', n:'Tipsee Mobile Bar', food:'Mobile bar', where:'Bakersfield; travels up to 100 miles.', price:'From $450 per event on The Bash; another listing says $20 per person. Whether alcohol is included is unclear.', est:[450,4000], web:'https://www.thebash.com/bartender/tipsee-mobile-bar'},
+ {id:'kona', cat:'extra', n:'Kona Ice of Lancaster', food:'Shaved ice truck', where:'Lancaster, Palmdale, Acton and “surrounding areas”; Tehachapi unconfirmed.', price:'Not published.', tel:'6615245055', web:'https://kona-ice.com/local-site/kona-ice-of-lancaster-ca'}
+];
+
 const FOODS = [
  {id:'innout', name:'In-N-Out Cookout Truck',
   cost:g=>[Math.max(3250,g*17.5),Math.max(3250,g*22.5)],
@@ -888,9 +986,10 @@ const FOODS = [
  {id:'habit', name:'Habit Burger catering truck',
   cost:()=>[1900,1900], atLeast:true,
   note:'Only Habit’s $1,900 + tax minimum is published, so the real cost for this many guests is probably higher.'},
- {id:'trucks', name:'Bakersfield food trucks',
-  cost:g=>[g*15,g*25],
-  note:'Food trucks are figured at $15–25 per person.'},
+ ...CATER.filter(c => c.cat!=='extra' && c.est && c.est[1] && !['innout','habit'].includes(c.id)).map(c => ({
+   id:c.id, name:c.n,
+   cost:g => c.flat ? c.est.slice() : [c.est[0]*g/200, c.est[1]*g/200],
+   note:`${c.n} is scaled from its estimate for 200 guests${c.second?', which rests on a second-hand figure':''}; tax, tip and travel are not included.`})),
  {id:'none', name:'Leave food out', cost:()=>[0,0], note:''}
 ];
 
@@ -920,7 +1019,7 @@ const CALLS = [
 /* ---------- saved state ---------- */
 const KEY = 'wedding-venues-v1';
 const HAD_SAVED = (()=>{ try { return !!localStorage.getItem(KEY); } catch(e){ return false; } })();
-const fresh = () => ({day:'sat', guests:200, venue:'mirabelle', food:'innout', trip:false, me:'bj', ranks:{bj:[],sarah:[]}, rt:{}, sort:'mine', vnote:{}, done:{}, call:{}, cnote:{}, open:{}});
+const fresh = () => ({day:'sat', guests:200, venue:'mirabelle', food:'innout', trip:false, ccat:'all', cflag:{}, csort:'group', cater:{}, me:'bj', ranks:{bj:[],sarah:[]}, rt:{}, sort:'mine', vnote:{}, done:{}, call:{}, cnote:{}, open:{}});
 let S = fresh();
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
@@ -1092,6 +1191,7 @@ function renderBudget(){
   if(!priced.some(v=>v.id===S.venue)) S.venue = 'mirabelle';
   $('bVenue').value = S.venue;
   $('bFood').innerHTML = FOODS.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+  if(!FOODS.some(f=>f.id===S.food)) S.food = 'innout';
   $('bFood').value = S.food;
   $('guests').value = S.guests; $('gOut').textContent = S.guests;
   $('trip').checked = S.trip; $('tripWrap').hidden = S.food !== 'innout';
@@ -1100,7 +1200,7 @@ function renderBudget(){
   const [vl,vh] = v.cost(S.day); let [fl,fh] = f.cost(S.guests);
   if(S.food==='innout' && S.trip){ fl += 500; fh += 800; }
   const lo = vl+fl, hi = vh+fh;
-  $('bLabel').textContent = `${v.name} with ${f.id==='none'?'no food counted':f.name.toLowerCase().replace('in-n-out','In-N-Out').replace('habit','Habit').replace('bakersfield','Bakersfield')}, ${S.guests} guests`;
+  $('bLabel').textContent = `${v.name} with ${f.id==='none'?'no food counted':f.name}, ${S.guests} guests`;
   $('bTotal').textContent = (f.atLeast ? 'At least ' : '') + range(lo,hi);
 
   const max = Math.max(28500, hi*1.06), pct = n => (n/max*100).toFixed(2)+'%';
@@ -1168,6 +1268,45 @@ $('tl').addEventListener('change', e => {
   document.querySelector(`[data-task="${id}"]`)?.focus();
 });
 
+/* ---------- catering list ---------- */
+const telFmt = t => `(${t.slice(0,3)}) ${t.slice(3,6)}-${t.slice(6)}`;
+function renderCater(){
+  if(typeof S.cflag !== 'object' || !S.cflag) S.cflag = {};
+  if(typeof S.cater !== 'object' || !S.cater) S.cater = {};
+  $('cCats').innerHTML = [['all','All'],...CATS].map(([v,t]) => `<button class="chip" data-ccat="${v}" aria-pressed="${S.ccat===v}">${t}</button>`).join('');
+  $('cFlags').innerHTML = [['local','Based in Tehachapi'],['priced','Has a price'],['mine','Our shortlist']]
+    .map(([v,t]) => `<button class="chip" data-cflag="${v}" aria-pressed="${!!S.cflag[v]}">${t}</button>`).join('');
+  $('cSort').value = S.csort;
+  let list = CATER.filter(c => (S.ccat==='all' || c.cat===S.ccat) && (!S.cflag.local || c.local) && (!S.cflag.priced || c.est) && (!S.cflag.mine || S.cater[c.id]));
+  if(S.csort==='low') list = list.slice().sort((a,b) => (a.est?a.est[0]:1e9) - (b.est?b.est[0]:1e9));
+  if(S.csort==='az') list = list.slice().sort((a,b) => a.n.localeCompare(b.n));
+  $('cCount').textContent = `Showing ${list.length} of ${CATER.length} options.`;
+  const catName = Object.fromEntries(CATS);
+  $('cList').innerHTML = list.length ? list.map(c => {
+    const est = !c.est ? 'Ask for a quote' : c.est[1]===null ? `From ${money(c.est[0])}` : `About ${range(c.est[0],c.est[1])}`;
+    return `<li class="cater${S.cater[c.id]?' on':''}">
+      <button class="star" data-cater="${c.id}" aria-pressed="${!!S.cater[c.id]}" aria-label="${S.cater[c.id]?'Remove':'Add'} ${esc(c.n)} ${S.cater[c.id]?'from':'to'} our shortlist">${S.cater[c.id]?'★':'☆'}</button>
+      <div>
+        <p class="cn">${c.web ? L(c.n, c.web) : c.n}<span class="tag out">${catName[c.cat]}</span>${c.local?'<span class="tag possible">Tehachapi</span>':''}</p>
+        <p class="cf">${c.food}</p>
+        <p class="cw">${c.where}</p>
+        <p class="cp">${c.price}${c.second?' <span class="sec">Second-hand figure.</span>':''}</p>
+      </div>
+      <div class="ce">
+        <b>${est}</b><span>${c.est?'for 200 guests':''}</span>
+        ${c.tel?`<a class="btn" href="tel:+1${c.tel}">Call ${telFmt(c.tel)}</a>`:''}
+      </div>
+    </li>`; }).join('') : `<li class="empty">${S.cflag.mine ? 'Nothing shortlisted yet. Tap the star beside an option to add it.' : 'Nothing matches those filters. Try “All”.'}</li>`;
+}
+$('cCats').addEventListener('click', e => { const b=e.target.closest('.chip'); if(!b) return; S.ccat=b.dataset.ccat; save(); renderCater(); });
+$('cFlags').addEventListener('click', e => { const b=e.target.closest('.chip'); if(!b) return; const k=b.dataset.cflag; S.cflag[k] ? delete S.cflag[k] : S.cflag[k]=1; save(); renderCater(); });
+$('cSort').addEventListener('change', e => { S.csort=e.target.value; save(); renderCater(); });
+$('cList').addEventListener('click', e => {
+  const b = e.target.closest('[data-cater]'); if(!b) return;
+  const id = b.dataset.cater; S.cater[id] ? delete S.cater[id] : S.cater[id]=1; save(); push('cater/'+id, S.cater[id] ? 1 : null); renderCater();
+  document.querySelector(`[data-cater="${id}"]`)?.focus();
+});
+
 /* ---------- calls ---------- */
 function renderCalls(){
   const n = CALLS.filter(c => S.call[c.id]).length;
@@ -1196,7 +1335,7 @@ $('callList').addEventListener('input', e => {
 
 /* ---------- live sync (Firebase Realtime Database over plain HTTP) ---------- */
 const DB_URL = 'https://wedding-venues-fb532-default-rtdb.firebaseio.com';   // e.g. https://your-project-default-rtdb.firebaseio.com  (empty = this device only)
-const SHARED = ['day','ranks','rt','vnote','cnote','done','call'];
+const SHARED = ['day','ranks','rt','vnote','cnote','done','call','cater'];
 const KKEY = 'wedding-venues-room';
 let room = null; try { room = localStorage.getItem(KKEY); } catch(e){}
 const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
@@ -1247,7 +1386,7 @@ function firstLoad(data){
       push('ranks/'+p, S.ranks[p]); push('rt/'+p, mineT);
     }
   }
-  for(const k of ['done','call']) for(const id in S[k]) if(!(remote[k]||{})[id]){ setAt(remote, k+'/'+id, 1); push(k+'/'+id, 1); }
+  for(const k of ['done','call','cater']) for(const id in S[k]) if(!(remote[k]||{})[id]){ setAt(remote, k+'/'+id, 1); push(k+'/'+id, 1); }
   for(const k of ['vnote','cnote']) for(const id in S[k]) if(S[k][id] && !(remote[k]||{})[id]){ setAt(remote, k+'/'+id, S[k][id]); push(k+'/'+id, S[k][id]); }
   if(!remote.day){ remote.day = S.day; push('day', S.day); }
   adopt(remote);
@@ -1299,7 +1438,7 @@ $('reset').addEventListener('click', () => {
   renderAll(); say('Cleared.');
 });
 
-function renderAll(){ renderDays(); renderVenues(); renderBudget(); renderTimeline(); renderCalls(); }
+function renderAll(){ renderDays(); renderVenues(); renderBudget(); renderTimeline(); renderCater(); renderCalls(); }
 renderAll();
 connect();
 </script>
