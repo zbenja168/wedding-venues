@@ -226,12 +226,14 @@ input[type=text],input[type=tel],input[type=number],input[type=search]{backgroun
 .big{font-family:'Young Serif',serif;font-size:2rem;line-height:1.1}
 .glines i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.45rem}
 .guests{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
-.guest{display:grid;grid-template-columns:minmax(8rem,1.3fr) 8.6rem 3.6rem minmax(0,.9fr) minmax(0,.85fr) minmax(0,1.2fr) minmax(0,1fr) auto;gap:.4rem;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:.45rem .55rem}
+.guest{display:grid;grid-template-columns:minmax(7rem,1.3fr) 7.4rem 8.2rem 3.3rem minmax(0,.9fr) minmax(0,.85fr) minmax(0,1.2fr) minmax(0,1fr) auto;gap:.4rem;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:.45rem .55rem}
 .guest input,.guest select{width:100%;font-size:.9375rem;padding:.35rem .45rem}
 .guest select{font-size:.875rem;padding:.35rem .3rem}
 .guest .gn{font-weight:600;border-color:transparent}
 .guest .gn:hover,.guest .gn:focus{border-color:var(--line)}
 .guest.off{opacity:.55}
+.guest.party{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
+.guest.party .gr{color:#7A5208;font-weight:600;border-color:var(--gold)}
 .guest .btn{font-size:.8125rem;padding:.35rem .6rem}
 /* calls */
 .progress{margin-top:1.25rem;font-weight:600}
@@ -362,6 +364,7 @@ dialog figcaption a{color:#CFE3D9}
             <label class="gl">Group<select id="gaGroup"><option>Family</option><option>Friends</option><option>Work</option><option>Church</option><option>School</option><option>Neighbors</option><option>Other</option></select></label>
             <label class="gl">Priority<select id="gaPri"><option value="must">Must invite</option><option value="like">Would like to</option><option value="room">If there’s room</option></select></label>
           </div>
+          <label class="gl">Wedding party<select id="gaRole"><option value="">☆ Guest</option><option value="gm">★ Groomsman</option><option value="bm">★ Bridesmaid</option></select></label>
           <button class="btn" type="submit">Add to the list</button>
         </form>
         <details class="gbulk">
@@ -386,6 +389,7 @@ dialog figcaption a{color:#CFE3D9}
     <div class="controls">
       <div class="chips" role="group" aria-label="Whose side" id="gSide"></div>
       <div class="chips" role="group" aria-label="Priority" id="gPri"></div>
+      <div class="chips" id="gParty"></div>
       <label class="field">Order by
         <select id="gSort"><option value="added">Order added</option><option value="name">Name</option><option value="pri">Priority</option><option value="group">Group</option></select>
       </label>
@@ -1355,11 +1359,12 @@ $('tl').addEventListener('change', e => {
 const G_SIDE = {bj:'BJ’s side', sarah:'Sarah’s side', both:'Both of us'};
 const G_GROUP = ['Family','Friends','Work','Church','School','Neighbors','Other'];
 const G_PRI = {must:'Must invite', like:'Would like to', room:'If there’s room'};
+const G_ROLE = {'':'☆ Guest', gm:'★ Groomsman', bm:'★ Bridesmaid'};
 const G_ST = {'':'Not invited', inv:'Invited', yes:'Coming', no:'Can’t come'};
 const opts = (map, cur) => Object.entries(map).map(([v,t]) => `<option value="${v}"${v===cur?' selected':''}>${t}</option>`).join('');
 const phoneFmt = v => { let d = String(v).replace(/\D/g,''); if(d.length>10 && d[0]==='1') d = d.slice(1); d = d.slice(0,10);
   return d.length<4 ? d : d.length<7 ? `(${d.slice(0,3)}) ${d.slice(3)}` : `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`; };
-const gList = () => Object.entries(S.people||{}).map(([id,g]) => Object.assign({id, n:'', ph:'', c:1, s:'both', g:'Family', p:'must', st:'', t:0}, g));
+const gList = () => Object.entries(S.people||{}).map(([id,g]) => Object.assign({id, n:'', ph:'', r:'', c:1, s:'both', g:'Family', p:'must', st:'', t:0}, g));
 const gCount = list => list.filter(g => g.st!=='no').reduce((n,g) => n + (+g.c||1), 0);
 let gSearch = '', gUndo = null;
 
@@ -1384,6 +1389,7 @@ function renderGuestTotals(){
     `<li><span><i style="background:var(--dusk)"></i>Plus would like to</span><b>${must+like}</b></li>` +
     `<li><span><i style="background:var(--gold)"></i>Plus if there’s room</span><b>${total}</b></li>` +
     `<li><span>BJ’s side, Sarah’s side, both</span><b>${side('bj')}, ${side('sarah')}, ${side('both')}</b></li>` +
+    (all.some(g=>g.r) ? `<li><span>★ Groomsmen, bridesmaids</span><b>${all.filter(g=>g.r==='gm').length}, ${all.filter(g=>g.r==='bm').length}</b></li>` : '') +
     (invited||coming ? `<li><span>Invited and waiting, coming</span><b>${invited}, ${coming}</b></li>` : '');
   $('gNote').innerHTML = !all.length ? '' :
     (total > 200 ? `<span class="over">${total-200} over the plan of about 200.</span> ` : `${200-total} under the plan of about 200. `) +
@@ -1398,32 +1404,34 @@ function renderGuests(){
   const chip = (list, cur, key) => list.map(([v,t]) => `<button class="chip" data-${key}="${v}" aria-pressed="${cur===v}">${t}</button>`).join('');
   $('gSide').innerHTML = chip([['all','Everyone'],['bj','BJ’s side'],['sarah','Sarah’s side'],['both','Both']], S.gside, 'gside');
   $('gPri').innerHTML = chip([['all','Any priority'],['must','Must'],['like','Would like to'],['room','If there’s room']], S.gpri, 'gpri');
+  $('gParty').innerHTML = `<button class="chip" data-gparty aria-pressed="${!!S.gparty}">★ Wedding party</button>`;
   $('gSort').value = S.gsort;
   const q = gSearch.trim().toLowerCase();
-  let list = gList().filter(g => (S.gside==='all'||g.s===S.gside) && (S.gpri==='all'||g.p===S.gpri) && (!q || g.n.toLowerCase().includes(q) || (g.ph||'').replace(/\D/g,'').includes(q.replace(/\D/g,'')||'~')));
+  let list = gList().filter(g => (S.gside==='all'||g.s===S.gside) && (S.gpri==='all'||g.p===S.gpri) && (!S.gparty||g.r) && (!q || g.n.toLowerCase().includes(q) || (g.ph||'').replace(/\D/g,'').includes(q.replace(/\D/g,'')||'~')));
   const order = {must:0, like:1, room:2};
   const sorts = {added:(a,b)=>a.t-b.t, name:(a,b)=>a.n.localeCompare(b.n), pri:(a,b)=>order[a.p]-order[b.p]||a.t-b.t, group:(a,b)=>a.g.localeCompare(b.g)||a.n.localeCompare(b.n)};
   list.sort(sorts[S.gsort]||sorts.added);
   const n = Object.keys(S.people).length;
   $('gCount').textContent = !n ? '' : list.length===n ? `${n} ${n===1?'invitation':'invitations'}.` : `Showing ${list.length} of ${n} invitations.`;
   $('gRows').innerHTML = list.length ? list.map(g => `
-    <li class="guest${g.st==='no'?' off':''}" data-g="${g.id}">
+    <li class="guest${g.st==='no'?' off':''}${g.r?' party':''}" data-g="${g.id}">
       <input class="gn" data-gf="n" value="${esc(g.n)}" aria-label="Name">
+      <select class="gr" data-gf="r" aria-label="Wedding party role for ${esc(g.n)}">${opts(G_ROLE,g.r)}</select>
       <input class="gp" type="tel" inputmode="tel" autocomplete="off" data-gf="ph" value="${esc(g.ph)}" placeholder="Phone" aria-label="Phone number for ${esc(g.n)}">
       <input class="gc" type="number" min="1" max="30" data-gf="c" value="${+g.c||1}" aria-label="People in ${esc(g.n)}’s invitation">
       <select data-gf="s" aria-label="Whose side">${opts(G_SIDE,g.s)}</select>
       <select data-gf="g" aria-label="Group">${G_GROUP.map(x=>`<option${x===g.g?' selected':''}>${x}</option>`).join('')}</select>
       <select data-gf="p" aria-label="Priority">${opts(G_PRI,g.p)}</select>
       <select data-gf="st" aria-label="Status">${opts(G_ST,g.st)}</select>
-      <button class="btn quiet" data-grm aria-label="Remove ${esc(g.n)}">Remove</button>
+      <button class="btn quiet" data-grm aria-label="Remove ${esc(g.n)}" title="Remove">✕</button>
     </li>`).join('')
-    : `<li class="empty">${n ? 'Nobody matches. Clear the search or choose “Everyone”.' : 'No one on the list yet. Type a name above and press Add.'}</li>`;
+    : `<li class="empty">${n ? 'Nobody matches. Clear the search and filters to see everyone.' : 'No one on the list yet. Type a name above and press Add.'}</li>`;
 }
 const gSave = id => { save(); push('people/'+id, S.people[id] || null); };
 function gAdd(name, count, at, phone){
   name = name.trim(); if(!name) return;
   const id = newKey().slice(0,10);
-  S.people[id] = {n:name.slice(0,80), ph:phoneFmt(phone||''), c:Math.min(30, Math.max(1, +count||1)), s:$('gaSide').value, g:$('gaGroup').value, p:$('gaPri').value, st:'', t:at};
+  S.people[id] = {n:name.slice(0,80), ph:phoneFmt(phone||''), c:Math.min(30, Math.max(1, +count||1)), r:$('gaRole').value, s:$('gaSide').value, g:$('gaGroup').value, p:$('gaPri').value, st:'', t:at};
   gSave(id);
 }
 $('gaPhone').addEventListener('input', e => { e.target.value = phoneFmt(e.target.value); });
@@ -1463,6 +1471,7 @@ $('gSaid').addEventListener('click', e => {
 });
 $('gSide').addEventListener('click', e => { const b=e.target.closest('.chip'); if(!b) return; S.gside=b.dataset.gside; save(); renderGuests(); });
 $('gPri').addEventListener('click', e => { const b=e.target.closest('.chip'); if(!b) return; S.gpri=b.dataset.gpri; save(); renderGuests(); });
+$('gParty').addEventListener('click', e => { if(!e.target.closest('.chip')) return; S.gparty = !S.gparty; save(); renderGuests(); });
 $('gSort').addEventListener('change', e => { S.gsort=e.target.value; save(); renderGuests(); });
 $('gFind').addEventListener('input', e => { gSearch = e.target.value; renderGuests(); });
 $('gUse').addEventListener('click', () => {
@@ -1472,7 +1481,7 @@ $('gUse').addEventListener('click', () => {
 });
 $('gCsv').addEventListener('click', () => {
   const q = v => `"${String(v).replace(/"/g,'""')}"`;
-  const rows = [['Name','Phone','People','Side','Group','Priority','Status']].concat(gList().sort((a,b)=>a.t-b.t).map(g => [g.n, g.ph, g.c, G_SIDE[g.s], g.g, G_PRI[g.p], G_ST[g.st]]));
+  const rows = [['Name','Wedding party','Phone','People','Side','Group','Priority','Status']].concat(gList().sort((a,b)=>a.t-b.t).map(g => [g.n, g.r ? G_ROLE[g.r].slice(2) : '', g.ph, g.c, G_SIDE[g.s], g.g, G_PRI[g.p], G_ST[g.st]]));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], {type:'text/csv'}));
   a.download = 'wedding-guest-list.csv'; a.click(); URL.revokeObjectURL(a.href);
