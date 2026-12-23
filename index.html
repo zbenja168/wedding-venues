@@ -215,6 +215,23 @@ tr:last-child td{border-bottom:0}
 .twocol{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:2rem}
 .twocol h3{font-size:1.15rem}
 .twocol .plain{margin-top:.6rem}
+input[type=text],input[type=tel],input[type=number],input[type=search]{background:var(--sheet);border:1.5px solid var(--line);border-radius:8px;padding:.4rem .6rem;min-width:0;font:inherit}
+.gform{display:grid;gap:.7rem}
+.gl{display:grid;gap:.2rem;font-size:.875rem;color:var(--soft)}
+.gl input,.gl select{width:100%;color:var(--ink);font-size:1rem}
+.grow2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.gbulk{margin-top:1rem;font-size:.9375rem}
+.gbulk summary{cursor:pointer;font-weight:500}
+.gbulk textarea{margin:.6rem 0}
+.big{font-family:'Young Serif',serif;font-size:2rem;line-height:1.1}
+.glines i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.45rem}
+.guests{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.guest{display:grid;grid-template-columns:minmax(9rem,1.6fr) 9.5rem 4rem repeat(4,minmax(0,1fr)) auto;gap:.4rem;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:.45rem .55rem}
+.guest input,.guest select{width:100%;font-size:.9375rem;padding:.35rem .45rem}
+.guest .gn{font-weight:600;border-color:transparent}
+.guest .gn:hover,.guest .gn:focus{border-color:var(--line)}
+.guest.off{opacity:.55}
+.guest .btn{font-size:.8125rem;padding:.35rem .6rem}
 /* calls */
 .progress{margin-top:1.25rem;font-weight:600}
 .pbar{height:.5rem;background:var(--stone-tint);border-radius:99px;margin-top:.4rem;max-width:24rem;overflow:hidden}
@@ -259,6 +276,10 @@ dialog figcaption a{color:#CFE3D9}
   .vthumb{width:4.75rem;height:4.75rem}
   .pc,.budget,.own,.twocol{grid-template-columns:1fr}
   .cater{grid-template-columns:auto minmax(0,1fr)}
+  .guest{grid-template-columns:1fr 1fr}
+  .guest .gn{grid-column:1/-1}
+  .guest .btn{justify-self:start}
+  .guest input,.guest select,.gl input,.gl select,#gFind{font-size:1rem}
   .ce{grid-column:2;justify-items:start;text-align:left}
   .tl-row{grid-template-columns:1fr;gap:0;padding:.35rem 0;border-top:1px solid var(--stone-tint)}
   .track{height:1.6rem}.span{top:.3rem}.dot{top:.2rem}
@@ -279,6 +300,7 @@ dialog figcaption a{color:#CFE3D9}
   <div class="wrap">
     <nav aria-label="Sections">
       <a href="#venues">Venues</a>
+      <a href="#guestlist">Guests</a>
       <a href="#budget">Budget</a>
       <a href="#timeline">Timeline</a>
       <a href="#catering">Catering</a>
@@ -311,6 +333,58 @@ dialog figcaption a{color:#CFE3D9}
     </div>
     <p class="count" id="vcount" aria-live="polite"></p>
     <div class="venues" id="vlist"></div>
+  </div>
+</section>
+
+<section id="guestlist">
+  <div class="wrap">
+    <h2>Guest list</h2>
+    <p class="lede">Put down everyone you might invite, one line per invitation, and say how sure you are. The count shows how the list sits against the plan of about 200. Both of you see the same list.</p>
+    <div class="budget">
+      <div>
+        <form id="gForm" class="gform">
+          <label class="gl">Name or household<input id="gaName" type="text" maxlength="80" autocomplete="off" placeholder="The Garcia family"></label>
+          <label class="gl">Phone, if you have it<input id="gaPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="(661) 555-0100"></label>
+          <div class="grow2">
+            <label class="gl">People<input id="gaCount" type="number" min="1" max="30" value="1"></label>
+            <label class="gl">Side<select id="gaSide"><option value="both">Both of us</option><option value="bj">BJ’s side</option><option value="sarah">Sarah’s side</option></select></label>
+          </div>
+          <div class="grow2">
+            <label class="gl">Group<select id="gaGroup"><option>Family</option><option>Friends</option><option>Work</option><option>Church</option><option>School</option><option>Neighbors</option><option>Other</option></select></label>
+            <label class="gl">Priority<select id="gaPri"><option value="must">Must invite</option><option value="like">Would like to</option><option value="room">If there’s room</option></select></label>
+          </div>
+          <button class="btn" type="submit">Add to the list</button>
+        </form>
+        <details class="gbulk">
+          <summary>Add several at once</summary>
+          <p class="note">One per line. Put a comma and a number after a name for more than one person, like “Garcia family, 4”. They get the side, group and priority chosen above.</p>
+          <textarea id="gBulk" rows="5" aria-label="Names, one per line"></textarea>
+          <button class="btn quiet" type="button" id="gBulkAdd">Add these names</button>
+        </details>
+      </div>
+      <div>
+        <p class="big" id="gTotal"></p>
+        <p class="note" id="gSub" style="margin-top:.2rem"></p>
+        <div class="meter" id="gMeter" role="img"></div>
+        <ul class="lines glines" id="gLines"></ul>
+        <p class="note" id="gNote"></p>
+        <p style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem">
+          <button class="btn quiet" type="button" id="gUse" hidden></button>
+          <button class="btn quiet" type="button" id="gCsv">Download as a spreadsheet</button>
+        </p>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="chips" role="group" aria-label="Whose side" id="gSide"></div>
+      <div class="chips" role="group" aria-label="Priority" id="gPri"></div>
+      <label class="field">Order by
+        <select id="gSort"><option value="added">Order added</option><option value="name">Name</option><option value="pri">Priority</option><option value="group">Group</option></select>
+      </label>
+      <label class="field">Find <input id="gFind" type="search" placeholder="Name or phone"></label>
+    </div>
+    <p class="count"><span id="gCount"></span> <span id="gSaid" aria-live="polite"></span></p>
+    <ul class="guests" id="gRows"></ul>
+    <p class="note" style="max-width:46rem">Names and numbers are kept in your private shared copy, the one behind your invite link. They are not part of the public page.</p>
   </div>
 </section>
 
@@ -404,7 +478,7 @@ dialog figcaption a{color:#CFE3D9}
     <ul class="calls" id="callList"></ul>
     <div class="save">
       <button class="btn" id="share">Copy the invite link</button>
-      <button class="btn quiet" id="reset">Clear all rankings, ticks and notes</button>
+      <button class="btn quiet" id="reset">Clear all rankings, ticks and notes (keeps the guest list)</button>
       <span class="said" id="said" role="status"></span>
     </div>
     <p class="note" style="max-width:46rem">Rankings, ticks, notes and the chosen day are shared between the two of you and update as either of you changes them. Send the invite link once to connect a new phone or computer. Anyone with that link can edit, so keep it between you.</p>
@@ -1019,7 +1093,7 @@ const CALLS = [
 /* ---------- saved state ---------- */
 const KEY = 'wedding-venues-v1';
 const HAD_SAVED = (()=>{ try { return !!localStorage.getItem(KEY); } catch(e){ return false; } })();
-const fresh = () => ({day:'sat', guests:200, venue:'mirabelle', food:'innout', trip:false, ccat:'all', cflag:{}, csort:'group', cater:{}, me:'bj', ranks:{bj:[],sarah:[]}, rt:{}, sort:'mine', vnote:{}, done:{}, call:{}, cnote:{}, open:{}});
+const fresh = () => ({day:'sat', guests:200, venue:'mirabelle', food:'innout', trip:false, ccat:'all', cflag:{}, csort:'group', cater:{}, people:{}, gside:'all', gpri:'all', gsort:'added', me:'bj', ranks:{bj:[],sarah:[]}, rt:{}, sort:'mine', vnote:{}, done:{}, call:{}, cnote:{}, open:{}});
 let S = fresh();
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
@@ -1193,7 +1267,7 @@ function renderBudget(){
   $('bFood').innerHTML = FOODS.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
   if(!FOODS.some(f=>f.id===S.food)) S.food = 'innout';
   $('bFood').value = S.food;
-  $('guests').value = S.guests; $('gOut').textContent = S.guests;
+  $('guests').min = Math.min(100, S.guests); $('guests').max = Math.max(260, S.guests); $('guests').value = S.guests; $('gOut').textContent = S.guests;
   $('trip').checked = S.trip; $('tripWrap').hidden = S.food !== 'innout';
 
   const v = VENUES.find(x=>x.id===S.venue), f = FOODS.find(x=>x.id===S.food) || FOODS[0];
@@ -1268,6 +1342,133 @@ $('tl').addEventListener('change', e => {
   document.querySelector(`[data-task="${id}"]`)?.focus();
 });
 
+/* ---------- guest list ---------- */
+const G_SIDE = {bj:'BJ’s side', sarah:'Sarah’s side', both:'Both of us'};
+const G_GROUP = ['Family','Friends','Work','Church','School','Neighbors','Other'];
+const G_PRI = {must:'Must invite', like:'Would like to', room:'If there’s room'};
+const G_ST = {'':'Not invited yet', inv:'Invited', yes:'Coming', no:'Can’t come'};
+const opts = (map, cur) => Object.entries(map).map(([v,t]) => `<option value="${v}"${v===cur?' selected':''}>${t}</option>`).join('');
+const phoneFmt = v => { let d = String(v).replace(/\D/g,''); if(d.length>10 && d[0]==='1') d = d.slice(1); d = d.slice(0,10);
+  return d.length<4 ? d : d.length<7 ? `(${d.slice(0,3)}) ${d.slice(3)}` : `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`; };
+const gList = () => Object.entries(S.people||{}).map(([id,g]) => Object.assign({id, n:'', ph:'', c:1, s:'both', g:'Family', p:'must', st:'', t:0}, g));
+const gCount = list => list.filter(g => g.st!=='no').reduce((n,g) => n + (+g.c||1), 0);
+let gSearch = '', gUndo = null;
+
+function renderGuestTotals(){
+  const all = gList(), live = all.filter(g => g.st!=='no');
+  const by = k => gCount(live.filter(g => g.p===k));
+  const must = by('must'), like = by('like'), room = by('room'), total = must+like+room;
+  $('gTotal').textContent = all.length ? `${total} ${total===1?'person':'people'}` : 'Nobody yet';
+  $('gSub').textContent = all.length ? `in ${live.length} ${live.length===1?'invitation':'invitations'}${all.length>live.length?`, not counting ${all.length-live.length} who can’t come`:''}` : 'Add the first name below.';
+  const max = Math.max(220, total*1.05), pct = n => (n/max*100).toFixed(2)+'%';
+  $('gMeter').innerHTML =
+    `<div class="seg" style="left:0;width:${pct(must)};background:var(--oak);border-radius:6px 0 0 6px"></div>` +
+    `<div class="seg" style="left:${pct(must)};width:${pct(like)};background:var(--dusk)"></div>` +
+    `<div class="seg" style="left:${pct(must+like)};width:${pct(room)};background:var(--gold)"></div>` +
+    `<div class="mark" style="left:${pct(200)}"><span>200</span></div>`;
+  $('gMeter').setAttribute('aria-label', `${total} people listed against a plan of about 200`);
+  const side = k => gCount(live.filter(g => g.s===k));
+  const coming = gCount(all.filter(g => g.st==='yes')), invited = gCount(all.filter(g => g.st==='inv'));
+  const small = VENUES.filter(v => v.capN && v.capN < total).map(v => `${v.name} (${v.capN})`);
+  $('gLines').innerHTML =
+    `<li><span><i style="background:var(--oak)"></i>Must invite</span><b>${must}</b></li>` +
+    `<li><span><i style="background:var(--dusk)"></i>Plus would like to</span><b>${must+like}</b></li>` +
+    `<li><span><i style="background:var(--gold)"></i>Plus if there’s room</span><b>${total}</b></li>` +
+    `<li><span>BJ’s side, Sarah’s side, both</span><b>${side('bj')}, ${side('sarah')}, ${side('both')}</b></li>` +
+    (invited||coming ? `<li><span>Invited and waiting, coming</span><b>${invited}, ${coming}</b></li>` : '');
+  $('gNote').innerHTML = !all.length ? '' :
+    (total > 200 ? `<span class="over">${total-200} over the plan of about 200.</span> ` : `${200-total} under the plan of about 200. `) +
+    (small.length ? `On paper these seat fewer than ${total}: ${small.join(', ')}.` : 'Every venue with a published capacity seats this many.');
+  $('gUse').hidden = !all.length;
+  $('gUse').textContent = `Use ${total} in the budget calculator`;
+  $('gUse').dataset.n = total;
+}
+function renderGuests(){
+  if(typeof S.people !== 'object' || !S.people) S.people = {};
+  renderGuestTotals();
+  const chip = (list, cur, key) => list.map(([v,t]) => `<button class="chip" data-${key}="${v}" aria-pressed="${cur===v}">${t}</button>`).join('');
+  $('gSide').innerHTML = chip([['all','Everyone'],['bj','BJ’s side'],['sarah','Sarah’s side'],['both','Both']], S.gside, 'gside');
+  $('gPri').innerHTML = chip([['all','Any priority'],['must','Must'],['like','Would like to'],['room','If there’s room']], S.gpri, 'gpri');
+  $('gSort').value = S.gsort;
+  const q = gSearch.trim().toLowerCase();
+  let list = gList().filter(g => (S.gside==='all'||g.s===S.gside) && (S.gpri==='all'||g.p===S.gpri) && (!q || g.n.toLowerCase().includes(q) || (g.ph||'').replace(/\D/g,'').includes(q.replace(/\D/g,'')||'~')));
+  const order = {must:0, like:1, room:2};
+  const sorts = {added:(a,b)=>a.t-b.t, name:(a,b)=>a.n.localeCompare(b.n), pri:(a,b)=>order[a.p]-order[b.p]||a.t-b.t, group:(a,b)=>a.g.localeCompare(b.g)||a.n.localeCompare(b.n)};
+  list.sort(sorts[S.gsort]||sorts.added);
+  const n = Object.keys(S.people).length;
+  $('gCount').textContent = !n ? '' : list.length===n ? `${n} ${n===1?'invitation':'invitations'}.` : `Showing ${list.length} of ${n} invitations.`;
+  $('gRows').innerHTML = list.length ? list.map(g => `
+    <li class="guest${g.st==='no'?' off':''}" data-g="${g.id}">
+      <input class="gn" data-gf="n" value="${esc(g.n)}" aria-label="Name">
+      <input class="gp" type="tel" inputmode="tel" autocomplete="off" data-gf="ph" value="${esc(g.ph)}" placeholder="Phone" aria-label="Phone number for ${esc(g.n)}">
+      <input class="gc" type="number" min="1" max="30" data-gf="c" value="${+g.c||1}" aria-label="People in ${esc(g.n)}’s invitation">
+      <select data-gf="s" aria-label="Whose side">${opts(G_SIDE,g.s)}</select>
+      <select data-gf="g" aria-label="Group">${G_GROUP.map(x=>`<option${x===g.g?' selected':''}>${x}</option>`).join('')}</select>
+      <select data-gf="p" aria-label="Priority">${opts(G_PRI,g.p)}</select>
+      <select data-gf="st" aria-label="Status">${opts(G_ST,g.st)}</select>
+      <button class="btn quiet" data-grm aria-label="Remove ${esc(g.n)}">Remove</button>
+    </li>`).join('')
+    : `<li class="empty">${n ? 'Nobody matches. Clear the search or choose “Everyone”.' : 'No one on the list yet. Type a name above and press Add.'}</li>`;
+}
+const gSave = id => { save(); push('people/'+id, S.people[id] || null); };
+function gAdd(name, count, at, phone){
+  name = name.trim(); if(!name) return;
+  const id = newKey().slice(0,10);
+  S.people[id] = {n:name.slice(0,80), ph:phoneFmt(phone||''), c:Math.min(30, Math.max(1, +count||1)), s:$('gaSide').value, g:$('gaGroup').value, p:$('gaPri').value, st:'', t:at};
+  gSave(id);
+}
+$('gaPhone').addEventListener('input', e => { e.target.value = phoneFmt(e.target.value); });
+$('gForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if(!$('gaName').value.trim()){ $('gaName').focus(); return; }
+  gAdd($('gaName').value, $('gaCount').value, Date.now(), $('gaPhone').value);
+  $('gaName').value = ''; $('gaPhone').value = ''; $('gaCount').value = 1; renderGuests(); $('gaName').focus();
+});
+$('gBulkAdd').addEventListener('click', () => {
+  const lines = $('gBulk').value.split('\n').map(x => x.trim()).filter(Boolean);
+  const t = Date.now();
+  lines.forEach((line,i) => { const m = line.match(/^(.*?)[,\t]\s*(\d{1,2})$/); gAdd(m ? m[1] : line, m ? m[2] : 1, t+i); });
+  if(lines.length){ $('gBulk').value = ''; renderGuests(); $('gSaid').textContent = `Added ${lines.length}.`; }
+});
+$('gRows').addEventListener('input', e => {
+  const li = e.target.closest('[data-g]'), f = e.target.dataset.gf; if(!li || !f || e.target.tagName==='SELECT') return;
+  const g = S.people[li.dataset.g]; if(!g) return;
+  if(f==='ph') e.target.value = phoneFmt(e.target.value);
+  g[f] = f==='c' ? Math.min(30, Math.max(1, +e.target.value||1)) : e.target.value.slice(0,80);
+  save(); pushSoon('people/'+li.dataset.g, g); renderGuestTotals();
+});
+$('gRows').addEventListener('change', e => {
+  const li = e.target.closest('[data-g]'), f = e.target.dataset.gf; if(!li || !f || e.target.tagName!=='SELECT') return;
+  const id = li.dataset.g; S.people[id][f] = e.target.value; gSave(id); renderGuests();
+  document.querySelector(`[data-g="${id}"] [data-gf="${f}"]`)?.focus();
+});
+$('gRows').addEventListener('click', e => {
+  const b = e.target.closest('[data-grm]'); if(!b) return;
+  const id = b.closest('[data-g]').dataset.g;
+  gUndo = {id, g:S.people[id]}; delete S.people[id]; gSave(id); renderGuests();
+  $('gSaid').innerHTML = `Removed ${esc(gUndo.g.n)}. <button class="btn quiet" id="gUndoBtn">Put back</button>`;
+});
+$('gSaid').addEventListener('click', e => {
+  if(e.target.id !== 'gUndoBtn' || !gUndo) return;
+  S.people[gUndo.id] = gUndo.g; gSave(gUndo.id); gUndo = null; $('gSaid').textContent = 'Put back.'; renderGuests();
+});
+$('gSide').addEventListener('click', e => { const b=e.target.closest('.chip'); if(!b) return; S.gside=b.dataset.gside; save(); renderGuests(); });
+$('gPri').addEventListener('click', e => { const b=e.target.closest('.chip'); if(!b) return; S.gpri=b.dataset.gpri; save(); renderGuests(); });
+$('gSort').addEventListener('change', e => { S.gsort=e.target.value; save(); renderGuests(); });
+$('gFind').addEventListener('input', e => { gSearch = e.target.value; renderGuests(); });
+$('gUse').addEventListener('click', () => {
+  const n = Math.max(20, +$('gUse').dataset.n);
+  S.guests = n; save(); renderBudget();
+  $('gSaid').textContent = `The budget calculator now uses ${n} guests.`;
+});
+$('gCsv').addEventListener('click', () => {
+  const q = v => `"${String(v).replace(/"/g,'""')}"`;
+  const rows = [['Name','Phone','People','Side','Group','Priority','Status']].concat(gList().sort((a,b)=>a.t-b.t).map(g => [g.n, g.ph, g.c, G_SIDE[g.s], g.g, G_PRI[g.p], G_ST[g.st]]));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], {type:'text/csv'}));
+  a.download = 'wedding-guest-list.csv'; a.click(); URL.revokeObjectURL(a.href);
+});
+
 /* ---------- catering list ---------- */
 const telFmt = t => `(${t.slice(0,3)}) ${t.slice(3,6)}-${t.slice(6)}`;
 function renderCater(){
@@ -1335,7 +1536,7 @@ $('callList').addEventListener('input', e => {
 
 /* ---------- live sync (Firebase Realtime Database over plain HTTP) ---------- */
 const DB_URL = 'https://wedding-venues-fb532-default-rtdb.firebaseio.com';   // e.g. https://your-project-default-rtdb.firebaseio.com  (empty = this device only)
-const SHARED = ['day','ranks','rt','vnote','cnote','done','call','cater'];
+const SHARED = ['day','ranks','rt','vnote','cnote','done','call','cater','people'];
 const KKEY = 'wedding-venues-room';
 let room = null; try { room = localStorage.getItem(KKEY); } catch(e){}
 const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
@@ -1353,7 +1554,7 @@ function pushSoon(path, value){ clearTimeout(timers[path]); timers[path] = setTi
 let renderWaiting = false;
 function renderShared(){
   const a = document.activeElement;
-  if(a && a.tagName === 'TEXTAREA'){ renderWaiting = true; return; }
+  if(a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && /text|number|search|tel/.test(a.type)))){ renderWaiting = true; return; }
   renderWaiting = false; renderAll();
 }
 document.addEventListener('focusout', () => { if(renderWaiting) setTimeout(renderShared, 0); });
@@ -1388,6 +1589,7 @@ function firstLoad(data){
   }
   for(const k of ['done','call','cater']) for(const id in S[k]) if(!(remote[k]||{})[id]){ setAt(remote, k+'/'+id, 1); push(k+'/'+id, 1); }
   for(const k of ['vnote','cnote']) for(const id in S[k]) if(S[k][id] && !(remote[k]||{})[id]){ setAt(remote, k+'/'+id, S[k][id]); push(k+'/'+id, S[k][id]); }
+  if(!remote.people && Object.keys(S.people||{}).length){ remote.people = S.people; push('people', S.people); }
   if(!remote.day){ remote.day = S.day; push('day', S.day); }
   adopt(remote);
 }
@@ -1431,14 +1633,14 @@ $('share').addEventListener('click', async () => {
 });
 let armed = false;
 $('reset').addEventListener('click', () => {
-  const label = 'Clear all rankings, ticks and notes';
+  const label = 'Clear all rankings, ticks and notes (keeps the guest list)';
   if(!armed){ armed = true; $('reset').textContent = live() ? 'Press again to clear them for both of you' : 'Press again to clear them'; setTimeout(()=>{armed=false; $('reset').textContent=label;}, 4000); return; }
-  armed = false; const me = S.me; S = Object.assign(fresh(), {me}); save(); $('reset').textContent = label;
-  if(live()){ remote = {day:S.day}; fetch(roomUrl(''), {method:'PUT', body:JSON.stringify(remote)}); }
+  armed = false; const me = S.me, people = S.people; S = Object.assign(fresh(), {me, people}); save(); $('reset').textContent = label;
+  if(live()){ remote = {day:S.day, people}; fetch(roomUrl(''), {method:'PUT', body:JSON.stringify(remote)}); }
   renderAll(); say('Cleared.');
 });
 
-function renderAll(){ renderDays(); renderVenues(); renderBudget(); renderTimeline(); renderCater(); renderCalls(); }
+function renderAll(){ renderDays(); renderVenues(); renderGuests(); renderBudget(); renderTimeline(); renderCater(); renderCalls(); }
 renderAll();
 connect();
 </script>
