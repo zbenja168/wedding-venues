@@ -224,6 +224,7 @@ input[type=text],input[type=tel],input[type=number],input[type=search]{backgroun
 .gbulk summary{cursor:pointer;font-weight:500}
 .gbulk textarea{margin:.6rem 0}
 .big{font-family:'Young Serif',serif;font-size:2rem;line-height:1.1}
+.glines .sum{border-top:2px solid var(--ink);font-weight:600}
 .glines i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.45rem}
 .guests{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
 .guest{display:grid;grid-template-columns:minmax(7rem,1.2fr) 8.4rem 8.2rem 3.3rem minmax(0,.9fr) minmax(0,.85fr) minmax(0,1.2fr) minmax(0,1fr) auto;gap:.4rem;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:.45rem .55rem}
@@ -1372,7 +1373,7 @@ function renderGuestTotals(){
   const all = gList(), live = all.filter(g => g.st!=='no');
   const by = k => gCount(live.filter(g => g.p===k));
   const must = by('must'), like = by('like'), room = by('room'), total = must+like+room;
-  $('gTotal').textContent = all.length ? `${total} ${total===1?'person':'people'}` : 'Nobody yet';
+  $('gTotal').textContent = all.length ? `${total} ${total===1?'person':'people'} in all` : 'Nobody yet';
   $('gSub').textContent = all.length ? `in ${live.length} ${live.length===1?'invitation':'invitations'}${all.length>live.length?`, not counting ${all.length-live.length} who can’t come`:''}` : 'Add the first name below.';
   const max = Math.max(220, total*1.05), pct = n => (n/max*100).toFixed(2)+'%';
   $('gMeter').innerHTML =
@@ -1386,8 +1387,9 @@ function renderGuestTotals(){
   const small = VENUES.filter(v => v.capN && v.capN < total).map(v => `${v.name} (${v.capN})`);
   $('gLines').innerHTML =
     `<li><span><i style="background:var(--oak)"></i>Must invite</span><b>${must}</b></li>` +
-    `<li><span><i style="background:var(--dusk)"></i>Plus would like to</span><b>${must+like}</b></li>` +
-    `<li><span><i style="background:var(--gold)"></i>Plus if there’s room</span><b>${total}</b></li>` +
+    `<li><span><i style="background:var(--dusk)"></i>Would like to</span><b>${like}</b></li>` +
+    `<li><span><i style="background:var(--gold)"></i>If there’s room</span><b>${room}</b></li>` +
+    `<li class="sum"><span>Everyone on the list</span><b>${total}</b></li>` +
     `<li><span>BJ’s side, Sarah’s side, both</span><b>${side('bj')}, ${side('sarah')}, ${side('both')}</b></li>` +
     (all.some(g=>g.r) ? `<li><span>★ Groomsmen, bridesmaids</span><b>${all.filter(g=>g.r==='gm').length}, ${all.filter(g=>g.r==='bm').length}</b></li>` : '') +
     (invited||coming ? `<li><span>Invited and waiting, coming</span><b>${invited}, ${coming}</b></li>` : '');
